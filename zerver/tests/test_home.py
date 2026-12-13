@@ -291,6 +291,7 @@ class HomeTest(ZulipTestCase):
     def test_home(self) -> None:
         # Keep this list sorted!!!
         html_bits = [
+            'rel="manifest" href="/app.webmanifest" crossorigin="use-credentials"',
             "message_feed_errors_container",
             "app-loading-logo",
             # Verify that the app styles get included

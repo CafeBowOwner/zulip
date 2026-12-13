@@ -116,6 +116,7 @@ from zerver.views.push_notifications import (
     send_e2ee_test_push_notification_api,
     send_test_push_notification_api,
 )
+from zerver.views.pwa import service_worker, web_app_manifest
 from zerver.views.reactions import add_reaction, remove_reaction
 from zerver.views.read_receipts import read_receipts
 from zerver.views.realm import (
@@ -848,6 +849,11 @@ urls += [
 # We use this endpoint to just log these reports.
 urls += [
     path("report/csp_violations", report_csp_violations),
+]
+
+urls += [
+    path("app.webmanifest", web_app_manifest),
+    path("service-worker.js", service_worker),
 ]
 
 # This URL provides machine-readable API discovery information for LLMs,

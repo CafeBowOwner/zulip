@@ -38,6 +38,7 @@ import {
     user_settings_schema,
 } from "./user_settings.ts";
 import * as util from "./util.ts";
+import * as web_push from "./web_push.ts";
 
 export let user_settings_panel: SettingsPanel | undefined;
 let customize_stream_notifications_widget: dropdown_widget.DropdownWidget;
@@ -101,7 +102,7 @@ function rerender_ui(): void {
                         settings_config.all_notifications(user_settings)
                             .disabled_notification_settings,
                     muted: muted_stream_ids.includes(stream.stream_id),
-                    push_notifications_disabled: !realm.realm_push_notifications_enabled,
+                    push_notifications_disabled: !settings_config.push_notifications_enabled(),
                 }),
             ),
         );
@@ -258,7 +259,7 @@ function change_state_of_customize_stream_notifications_widget(
     const $customizable_stream_notifications_table = $("#customizable_stream_notifications_table");
     $customizable_stream_notifications_table.find("input[type='checkbox']").prop("disabled", false);
 
-    if (!realm.realm_push_notifications_enabled) {
+    if (!settings_config.push_notifications_enabled()) {
         $customizable_stream_notifications_table
             .find("input.push_notifications")
             .prop("disabled", true);
@@ -430,6 +431,10 @@ export function set_up(settings_panel: SettingsPanel): void {
         return;
     }
 
+    if (page_params.web_push_enabled) {
+        void web_push.set_up($container);
+    }
+
     // Common handler for sending requests to the server when an input
     // element is changed.
     const $notification_settings_form = $container.find(".notification-settings-form");
@@ -560,7 +565,7 @@ export function update_page(settings_panel: SettingsPanel): void {
         const setting = z.keyof(user_settings_schema).parse(untyped_setting);
         switch (setting) {
             case "enable_offline_push_notifications": {
-                if (!realm.realm_push_notifications_enabled) {
+                if (!settings_config.push_notifications_enabled()) {
                     // If push notifications are disabled at the realm level,
                     // we should just leave the checkbox always off.
                     break;
@@ -616,7 +621,7 @@ export function update_muted_stream_state(sub: StreamSubscription): void {
     }
     $row.find('[name="push_notifications"]').prop(
         "disabled",
-        !realm.realm_push_notifications_enabled,
+        !settings_config.push_notifications_enabled(),
     );
 }
 

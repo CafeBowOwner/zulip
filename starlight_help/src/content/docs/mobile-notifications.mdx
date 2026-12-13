@@ -32,6 +32,30 @@ as a default for new subscribers.
 
 [notifications-wildcard-mentions]: /help/dm-mention-alert-notifications#wildcard-mentions
 
+## Web push notifications
+
+If your server administrator has enabled web push, you can receive
+notifications even when the installed web app is closed. These notifications
+follow your **Mobile** notification settings. They show only the name
+**Zulip**. Tap a notification to open the message. You may need to sign in
+again.
+
+1. Open your organization in Chrome on Android or Safari on iOS or iPadOS
+   16.4 or later. Use the browser menu on Android or the share menu on iOS
+   to add Zulip to your home screen.
+1. Open Zulip from your home screen and sign in.
+
+<FlattenedSteps>
+  <NavigationSteps target="settings/notifications" />
+
+  1. Under **Mobile message notifications**, select **Enable web push on
+     this device** and allow notifications when prompted.
+</FlattenedSteps>
+
+To stop notifications on this device, select **Disable web push on this
+device** in the same section. After logging out of Zulip, you need to
+enable web push again when you sign back in.
+
 ## End-to-end encryption (E2EE) for mobile push notifications
 
 Zulip Server 12.0+ and Zulip Cloud support end-to-end encrypted (E2EE) mobile

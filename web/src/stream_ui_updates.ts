@@ -374,7 +374,7 @@ export function enable_or_disable_permission_settings_in_edit_panel(
         .find("input[name='default_push_notifications']")
         .closest(".settings-checkbox-wrapper");
     const disable_push_notifications =
-        !realm.realm_push_notifications_enabled || !current_user.is_admin;
+        !settings_config.push_notifications_enabled() || !current_user.is_admin;
     $default_push_notifications_setting.toggleClass(
         "control-label-disabled",
         disable_push_notifications,

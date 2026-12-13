@@ -280,7 +280,7 @@ export function build_page(): void {
         twenty_four_hour_time_values: settings_config.twenty_four_hour_time_values,
         disable_enable_spectator_access_setting:
             !realm.server_web_public_streams_enabled || !realm.zulip_plan_is_not_limited,
-        realm_push_notifications_enabled: realm.realm_push_notifications_enabled,
+        realm_push_notifications_enabled: settings_config.push_notifications_enabled(),
         realm_org_type_values: settings_org.get_org_type_dropdown_options(),
         realm_want_advertise_in_communities_directory:
             realm.realm_want_advertise_in_communities_directory,

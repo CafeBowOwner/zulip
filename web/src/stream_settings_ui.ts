@@ -1044,8 +1044,8 @@ function setup_page(callback: () => void): void {
             realm_has_archived_channels,
             has_billing_access: settings_data.user_has_billing_access(),
             is_admin: current_user.is_admin,
-            disable_push_notifications: !realm.realm_push_notifications_enabled,
-            push_notifications_tooltip: realm.realm_push_notifications_enabled
+            disable_push_notifications: !settings_config.push_notifications_enabled(),
+            push_notifications_tooltip: settings_config.push_notifications_enabled()
                 ? undefined
                 : $t({defaultMessage: "Mobile push notifications are not enabled on this server."}),
             empty_string_topic_display_name: util.get_final_topic_display_name(""),

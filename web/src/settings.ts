@@ -143,7 +143,7 @@ export function build_page(): void {
         user_can_change_email: settings_data.user_can_change_email(),
         user_role_text: people.get_user_type(current_user.user_id),
         default_language: user_settings.default_language,
-        realm_push_notifications_enabled: realm.realm_push_notifications_enabled,
+        realm_push_notifications_enabled: settings_config.push_notifications_enabled(),
         settings_object: user_settings,
         send_read_receipts_tooltip: $t({
             defaultMessage: "Read receipts are currently disabled in this organization.",

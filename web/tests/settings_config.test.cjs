@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const {make_realm} = require("./lib/example_realm.cjs");
 const {zrequire} = require("./lib/namespace.cjs");
 const {run_test} = require("./lib/test.cjs");
+const {page_params} = require("./lib/zpage_params.cjs");
 
 const settings_config = zrequire("settings_config");
 const {set_realm} = zrequire("state_data");
@@ -214,4 +215,12 @@ run_test("customize_stream_notifications_table_row_data", () => {
             push_notifications_disabled: true,
         },
     ]);
+});
+
+run_test("web-only push enables notification preferences", ({override}) => {
+    override(page_params, "page_type", "home");
+    override(page_params, "web_push_enabled", true);
+    assert.equal(settings_config.push_notifications_enabled(), true);
+    override(page_params, "web_push_enabled", false);
+    assert.equal(settings_config.push_notifications_enabled(), false);
 });

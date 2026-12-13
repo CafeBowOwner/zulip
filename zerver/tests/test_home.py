@@ -71,6 +71,7 @@ class HomeTest(ZulipTestCase):
         "two_fa_enabled",
         "two_fa_enabled_user",
         "warn_no_email",
+        "web_push_enabled",
     ]
     expected_state_data_keys = [
         "alert_words",
@@ -408,6 +409,7 @@ class HomeTest(ZulipTestCase):
             "two_fa_enabled",
             "two_fa_enabled_user",
             "warn_no_email",
+            "web_push_enabled",
         ]
         self.assertCountEqual(page_params, expected_keys)
         self.assertIsNone(page_params["state_data"])

@@ -1136,6 +1136,13 @@ type NotificationSettingCheckbox = {
     push_notifications_disabled: boolean;
 };
 
+export function push_notifications_enabled(): boolean {
+    return (
+        realm.realm_push_notifications_enabled ||
+        (page_params.page_type === "home" && page_params.web_push_enabled)
+    );
+}
+
 export function get_notifications_table_row_data(
     notify_settings: PageParamsItem[],
     settings_object: Settings,
@@ -1162,10 +1169,10 @@ export function get_notifications_table_row_data(
             is_disabled: false,
             is_checked: checked,
             is_mobile_checkbox: false,
-            push_notifications_disabled: !realm.realm_push_notifications_enabled,
+            push_notifications_disabled: !push_notifications_enabled(),
         };
         if (column === "mobile") {
-            checkbox.is_disabled = !realm.realm_push_notifications_enabled;
+            checkbox.is_disabled = !push_notifications_enabled();
             checkbox.is_mobile_checkbox = true;
         }
         return checkbox;
@@ -1181,7 +1188,7 @@ export function get_custom_stream_specific_notifications_table_row_data(): Notif
             is_disabled: true,
             is_checked: false,
             is_mobile_checkbox: setting_name === "push_notifications",
-            push_notifications_disabled: !realm.realm_push_notifications_enabled,
+            push_notifications_disabled: !push_notifications_enabled(),
         };
         return checkbox;
     });
@@ -1238,8 +1245,8 @@ export const all_notifications = (settings_object: Settings): AllNotifications =
         other_email_settings,
     },
     disabled_notification_settings: {
-        push_notifications: !realm.realm_push_notifications_enabled,
-        enable_online_push_notifications: !realm.realm_push_notifications_enabled,
+        push_notifications: !push_notifications_enabled(),
+        enable_online_push_notifications: !push_notifications_enabled(),
         message_content_in_email_notifications:
             !realm.realm_message_content_allowed_in_email_notifications,
     },

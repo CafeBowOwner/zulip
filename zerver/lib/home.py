@@ -18,6 +18,7 @@ from zerver.lib.i18n import (
 from zerver.lib.narrow_helpers import NeverNegatedNarrowTerm
 from zerver.lib.realm_description import get_realm_rendered_description
 from zerver.lib.request import RequestNotes
+from zerver.lib.web_push import web_push_configured
 from zerver.lib.workplace_users import (
     realm_eligible_for_non_workplace_pricing,
     realm_on_discounted_cloud_plan,
@@ -177,6 +178,7 @@ def build_page_params_for_home_page_load(
         insecure_desktop_app=insecure_desktop_app,
         login_page=settings.HOME_NOT_LOGGED_IN,
         warn_no_email=settings.WARN_NO_EMAIL,
+        web_push_enabled=user_profile is not None and web_push_configured(),
         # Only show marketing email settings if on Zulip Cloud
         corporate_enabled=settings.CORPORATE_ENABLED,
         ## Misc. extra data.

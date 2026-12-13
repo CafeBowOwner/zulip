@@ -461,7 +461,7 @@ export function set_up_channel_privacy_dropdown_widget(
 }
 
 function get_push_notifications_tooltip(): string | undefined {
-    if (!realm.realm_push_notifications_enabled) {
+    if (!settings_config.push_notifications_enabled()) {
         return $t({defaultMessage: "Mobile push notifications are not enabled on this server."});
     }
     if (!current_user.is_admin) {

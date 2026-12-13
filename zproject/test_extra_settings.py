@@ -229,6 +229,7 @@ ZULIP_SERVICES_URL = f"http://push.{EXTERNAL_HOST}"
 # overriding settings explicitly when they want to enable something,
 # often using activate_push_notification_service.
 ZULIP_SERVICE_PUSH_NOTIFICATIONS = False
+WEB_PUSH_VAPID_PRIVATE_KEY = None
 ZULIP_SERVICE_SUBMIT_USAGE_STATISTICS = False
 ZULIP_SERVICE_SECURITY_ALERTS = False
 ZULIP_SERVICE_ADVERTISE_REALMS = False

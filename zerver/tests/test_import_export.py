@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -116,6 +117,7 @@ from zerver.models import (
     UserProfile,
     UserStatus,
     UserTopic,
+    WebPushSubscription,
 )
 from zerver.models.clients import Client, get_client
 from zerver.models.groups import SystemGroups
@@ -468,6 +470,23 @@ class RealmImportExportTest(ExportFile):
         self.verify_emojis(user, is_s3=False)
         self.verify_realm_logo_and_icon()
         self.verify_migration_status_json()
+
+    def test_web_push_subscriptions_not_exported(self) -> None:
+        user = self.example_user("hamlet")
+        self.login_user(user)
+        session_key = self.client.session.session_key
+        assert session_key is not None
+        endpoint = "https://fcm.googleapis.com/fcm/send/private-subscription"
+        WebPushSubscription.objects.create(
+            user=user,
+            session_id=session_key,
+            endpoint=endpoint,
+            endpoint_hash=hashlib.sha256(endpoint.encode()).hexdigest(),
+            p256dh="public-key-not-exported",
+            auth="auth-not-exported",
+        )
+        self.export_realm(user.realm, RealmExport.EXPORT_FULL_WITHOUT_CONSENT)
+        self.assertNotIn("zerver_webpushsubscription", read_json("realm.json"))
 
     def test_public_only_export_files_private_uploads_not_included(self) -> None:
         """

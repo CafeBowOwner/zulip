@@ -278,6 +278,7 @@ from zerver.views.video_calls import (
     register_webex_user,
     register_zoom_user,
 )
+from zerver.views.web_push import web_push_subscription
 from zerver.views.welcome_bot_custom_message import send_test_welcome_bot_custom_message
 from zproject import dev_urls
 
@@ -778,6 +779,7 @@ urls: list[URLPattern | URLResolver] = list(i18n_urls)
 
 # Include the dual-use patterns twice
 urls += [
+    rest_path("json/web_push/subscription", POST=web_push_subscription),
     path("api/v1/", include(v1_api_and_json_patterns)),
     path("json/", include(v1_api_and_json_patterns)),
 ]

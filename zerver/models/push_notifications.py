@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models import CASCADE, F, Q
 from django.db.models.functions import Lower
+from django.utils.timezone import now as timezone_now
 
 from zerver.models.users import UserProfile
 
@@ -56,3 +57,13 @@ class PushDeviceToken(AbstractPushDeviceToken):
                 condition=Q(kind=AbstractPushDeviceToken.FCM),
             ),
         ]
+
+
+class WebPushSubscription(models.Model):
+    user = models.ForeignKey(UserProfile, on_delete=CASCADE)
+    session = models.ForeignKey("sessions.Session", on_delete=CASCADE)
+    endpoint = models.CharField(max_length=2048)
+    endpoint_hash = models.CharField(max_length=64, unique=True)
+    p256dh = models.CharField(max_length=87)
+    auth = models.CharField(max_length=22)
+    date_created = models.DateTimeField(default=timezone_now)

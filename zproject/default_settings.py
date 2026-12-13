@@ -267,6 +267,8 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 7 * 2  # 2 weeks
 ZULIP_SERVICES_URL: str | None = "https://push.zulipchat.com"
 ZULIP_SERVICE_PUSH_NOTIFICATIONS = False
 
+WEB_PUSH_VAPID_CONTACT = f"mailto:{ZULIP_ADMINISTRATOR}"
+
 # For this setting, we need to have None as the default value, so
 # that we can distinguish between the case of the setting not being
 # set at all and being disabled (set to False).

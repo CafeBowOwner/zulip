@@ -875,6 +875,12 @@ SOCIAL_AUTH_SAML_SUPPORT_CONTACT = {
 ##
 # ZULIP_SERVICE_PUSH_NOTIFICATIONS = True
 
+## Browser push notifications are delivered directly, independently of the
+## Zulip Mobile Push Notification Service. Set web_push_vapid_private_key in
+## zulip-secrets.conf to a base64url-encoded 32-byte P-256 private key.
+## The contact URI defaults to mailto: followed by ZULIP_ADMINISTRATOR.
+# WEB_PUSH_VAPID_CONTACT = "mailto:zulip-admin@example.com"
+
 ## By default, a Zulip server that has registered for Zulip services
 ## submits both basic metadata (required for billing and for determining
 ## free plan eligibility), as well as aggregate usage statistics. You

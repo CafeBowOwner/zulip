@@ -116,6 +116,10 @@ prod = [
   # Needed for messages' rendered content parsing in push notifications.
   "lxml",
 
+  # Browser push encryption and VAPID authentication.
+  "py-vapid",
+  "pywebpush>=2.5.0",
+
   # Needed for 2-factor authentication
   "django-two-factor-auth[call,phonenumberslite,sms]",
 
@@ -448,10 +452,12 @@ module = [
     "jsonref.*",
     "ldap.*", # https://github.com/python-ldap/python-ldap/issues/368
     "onelogin.*",
+    "py_vapid.*",
     "pyinotify.*",
     "pyoembed.*",
     "pyuca.*",
     "pyvips.*",
+    "pywebpush.*",
     "scim2_filter_parser.attr_paths",
     "tlds.*",
     "two_factor.*",

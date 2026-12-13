@@ -10,7 +10,7 @@ import orjson
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Exists, F, OuterRef, QuerySet
+from django.db.models import Exists, F, OuterRef, Q, QuerySet
 from django.utils.html import escape
 from django.utils.timezone import now as timezone_now
 from django.utils.translation import gettext as _
@@ -110,6 +110,7 @@ from zerver.lib.users import (
     user_access_restricted_in_realm,
 )
 from zerver.lib.validator import check_widget_content
+from zerver.lib.web_push import web_push_configured
 from zerver.lib.widget import do_widget_post_save_actions
 from zerver.models import (
     Client,
@@ -123,6 +124,7 @@ from zerver.models import (
     UserPresence,
     UserProfile,
     UserTopic,
+    WebPushSubscription,
 )
 from zerver.models.clients import get_client
 from zerver.models.groups import SystemGroups, get_realm_system_groups_name_dict
@@ -492,6 +494,15 @@ def get_recipient_info(
     user_ids = message_to_user_id_set | possibly_mentioned_user_ids
 
     if user_ids:
+        # Uses index "zerver_device_user_push_token_id_idx"
+        # and "zerver_pushdevicetoken_user_id_015e5dc1".
+        has_push_device_registered = Exists(
+            Device.objects.filter(user_id=OuterRef("id"), push_token_id__isnull=False)
+        ) | Exists(PushDeviceToken.objects.filter(user_id=OuterRef("id")))
+        if web_push_configured():
+            has_push_device_registered |= Q(
+                Exists(WebPushSubscription.objects.filter(user_id=OuterRef("id")))
+            )
         query: QuerySet[WithAnnotations[UserProfile, UserProfileAnnotations], ActiveUserDict] = (
             # We use 'cast' because django-stubs says:
             # Currently, the mypy plugin can recognize that specific names were passed to `QuerySet.annotate`
@@ -505,14 +516,7 @@ def get_recipient_info(
             cast(
                 "QuerySet[WithAnnotations[UserProfile, UserProfileAnnotations], ActiveUserDict]",
                 UserProfile.objects.filter(is_active=True)
-                .annotate(
-                    # Uses index "zerver_device_user_push_token_id_idx"
-                    # and "zerver_pushdevicetoken_user_id_015e5dc1".
-                    has_push_device_registered=Exists(
-                        Device.objects.filter(user_id=OuterRef("id"), push_token_id__isnull=False)
-                    )
-                    | Exists(PushDeviceToken.objects.filter(user_id=OuterRef("id")))
-                )
+                .annotate(has_push_device_registered=has_push_device_registered)
                 .values(
                     "id",
                     "enable_online_push_notifications",

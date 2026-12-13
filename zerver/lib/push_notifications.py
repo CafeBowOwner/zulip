@@ -64,6 +64,7 @@ from zerver.lib.timestamp import datetime_to_timestamp
 from zerver.lib.topic import get_topic_display_name
 from zerver.lib.url_decoding import is_same_server_message_link
 from zerver.lib.users import check_can_access_user
+from zerver.lib.web_push import send_web_push_notification, web_push_configured
 from zerver.models import (
     AbstractPushDeviceToken,
     ArchivedMessage,
@@ -1316,7 +1317,8 @@ def handle_remove_push_notification(user_profile_id: int, message_ids: list[int]
     mobile app, when the message is read on the server, to remove the
     message from the notification.
     """
-    if not push_notifications_configured():
+    mobile_push_configured = push_notifications_configured()
+    if not mobile_push_configured and not web_push_configured():
         return
 
     user_profile = get_user_profile_by_id(user_profile_id)
@@ -1372,11 +1374,12 @@ def handle_remove_push_notification(user_profile_id: int, message_ids: list[int]
         )
         return payload_data_to_encrypt
 
-    prepare_payload_and_send_push_notifications(
-        user_profile,
-        get_payload_legacy,
-        get_payload_to_encrypt,
-    )
+    if mobile_push_configured:
+        prepare_payload_and_send_push_notifications(
+            user_profile,
+            get_payload_legacy,
+            get_payload_to_encrypt,
+        )
 
     # We intentionally use the non-truncated message_ids here.  We are
     # assuming in this very rare case that the user has manually
@@ -1719,7 +1722,8 @@ def handle_push_notification(user_profile_id: int, missed_message: dict[str, Any
     missed_message is the event received by the
     zerver.worker.missedmessage_mobile_notifications.PushNotificationWorker.consume function.
     """
-    if not push_notifications_configured():
+    mobile_push_configured = push_notifications_configured()
+    if not mobile_push_configured and not web_push_configured():
         return
 
     user_profile = get_user_profile_by_id(user_profile_id)
@@ -1839,6 +1843,10 @@ def handle_push_notification(user_profile_id: int, missed_message: dict[str, Any
     soft_reactivate_if_personal_notification(
         user_profile, {trigger}, mentioned_user_group_members_count
     )
+
+    send_web_push_notification(user_profile, message.id)
+    if not mobile_push_configured:
+        return
 
     if message.is_channel_message:
         # This will almost always be True. The corner case where you

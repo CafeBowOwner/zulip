@@ -2341,6 +2341,18 @@ wheels = [
 ]
 
 [[package]]
+name = "http-ece"
+version = "1.2.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b3/17/26bd76b7e02987d51422ee233d45ab3720287f9b3e8b15c9270e52b45b43/http_ece-1.2.2.tar.gz", hash = "sha256:d7e95e89dead17651b06cc1db2fef088f0516cee61abf80672ff924f2e266ec6", size = 10224, upload-time = "2026-12-11T01:19:27.953Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/58/07/d55de9635b533996cd9cfb6fa0b87c2ac484f7aec3e5cc5af63f10967bf6/http_ece-1.2.2-py2.py3-none-any.whl", hash = "sha256:cdf966b8ab4b1dd15b97f8cc90fa771334a6d63abf58813c66537eeab6b7c6e9", size = 9715, upload-time = "2026-12-11T01:19:26.846Z" },
+]
+
+[[package]]
 name = "httpcore"
 version = "1.0.9"
 source = { registry = "https://pypi.org/simple" }
@@ -4345,6 +4357,17 @@ wheels = [
 ]
 
 [[package]]
+name = "py-vapid"
+version = "1.9.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6b/46/8843d8e00eb4fcece8e12c109ecf5b17a3d4cc9355dab23c2585cb51ed3c/py_vapid-1.9.6-py2.py3-none-any.whl", hash = "sha256:06d775951016f63f0d0d6dd8babd333fc2f831f0769fd5db2e1ec8cfbbccc70f", size = 19428, upload-time = "2026-10-14T19:13:04.404Z" },
+]
+
+[[package]]
 name = "pyahocorasick"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -4992,6 +5015,22 @@ dependencies = [
     { name = "cffi" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/df/f3/90993aab504fa2e1f28fcc09aa16b6ea4f00e75a037d9136e737855833e2/pyvips-3.2.0.tar.gz", hash = "sha256:5fa47cdce4e7f450747c118c12fde913e0710850c6015d8ec4f5af490003a347", size = 72067, upload-time = "2026-08-29T13:31:03.773Z" }
+
+[[package]]
+name = "pywebpush"
+version = "2.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "cryptography" },
+    { name = "http-ece" },
+    { name = "py-vapid" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/54/ff/db9efe7454d329bfa6fe433e0f881eb9d28489fc4b8427ee2fbaedc5f42b/pywebpush-2.5.0.tar.gz", hash = "sha256:8260f8e42d70ed95a3bd00527ffcb43b5b3df8983a4a48b059fe29b06dc3d92c", size = 28565, upload-time = "2026-08-29T21:57:11.062Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/65/fc/32c8902ce796e8b21c229fa50478fd70e2be2fe7c3ac2259771cf1d5aa07/pywebpush-2.5.0-py3-none-any.whl", hash = "sha256:b5f5d45024223a04e73fe17f7a8e62540f35bbcc62b49e64d0a1080ff2dc26f2", size = 22520, upload-time = "2026-08-30T20:32:15.039Z" },
+]
 
 [[package]]
 name = "pyyaml"
@@ -7233,6 +7272,7 @@ dev = [
     { name = "polib" },
     { name = "prometheus-client" },
     { name = "psycopg2" },
+    { name = "py-vapid" },
     { name = "pyahocorasick" },
     { name = "pyasyncore" },
     { name = "pybreaker" },
@@ -7256,6 +7296,7 @@ dev = [
     { name = "python3-saml" },
     { name = "pyuca" },
     { name = "pyvips" },
+    { name = "pywebpush" },
     { name = "redis" },
     { name = "regex" },
     { name = "requests" },
@@ -7372,6 +7413,7 @@ prod = [
     { name = "polib" },
     { name = "prometheus-client" },
     { name = "psycopg2" },
+    { name = "py-vapid" },
     { name = "pyahocorasick" },
     { name = "pybreaker" },
     { name = "pydantic" },
@@ -7390,6 +7432,7 @@ prod = [
     { name = "python3-saml" },
     { name = "pyuca" },
     { name = "pyvips" },
+    { name = "pywebpush" },
     { name = "redis" },
     { name = "regex" },
     { name = "requests" },
@@ -7489,6 +7532,7 @@ dev = [
     { name = "polib" },
     { name = "prometheus-client" },
     { name = "psycopg2" },
+    { name = "py-vapid" },
     { name = "pyahocorasick" },
     { name = "pyasyncore" },
     { name = "pybreaker" },
@@ -7512,6 +7556,7 @@ dev = [
     { name = "python3-saml" },
     { name = "pyuca" },
     { name = "pyvips" },
+    { name = "pywebpush", specifier = ">=2.5.0" },
     { name = "redis" },
     { name = "regex" },
     { name = "requests" },
@@ -7629,6 +7674,7 @@ prod = [
     { name = "polib" },
     { name = "prometheus-client" },
     { name = "psycopg2" },
+    { name = "py-vapid" },
     { name = "pyahocorasick" },
     { name = "pybreaker" },
     { name = "pydantic" },
@@ -7647,6 +7693,7 @@ prod = [
     { name = "python3-saml" },
     { name = "pyuca" },
     { name = "pyvips" },
+    { name = "pywebpush", specifier = ">=2.5.0" },
     { name = "redis" },
     { name = "regex" },
     { name = "requests", extras = ["security"] },

@@ -144,12 +144,65 @@ class WebPushSubscriptionTest(ZulipTestCase):
             )
             self.assertTrue(WebPushSubscription.objects.filter(endpoint=endpoint).exists())
 
+    def test_registration_replaces_only_current_session_subscription(self) -> None:
+        self.login("hamlet")
+        self.assert_json_success(self.post_subscription("register", self.subscription_data()))
+        original_session_key = self.client.session.session_key
+        self.client = self.client_class()
+        self.login("hamlet")
+        second_endpoint = ENDPOINT + "-second-browser"
+        self.assert_json_success(
+            self.post_subscription("register", self.subscription_data(second_endpoint))
+        )
+        replacement_endpoint = ENDPOINT + "-replacement"
+        data = self.assert_json_success(
+            self.post_subscription("register", self.subscription_data(replacement_endpoint))
+        )
+        self.assertTrue(data["subscribed"])
+        self.assertEqual(WebPushSubscription.objects.count(), 2)
+        self.assertTrue(
+            WebPushSubscription.objects.filter(
+                endpoint=ENDPOINT, session_id=original_session_key
+            ).exists()
+        )
+        self.assertTrue(
+            WebPushSubscription.objects.filter(
+                endpoint=replacement_endpoint, session_id=self.client.session.session_key
+            ).exists()
+        )
+        self.assertFalse(WebPushSubscription.objects.filter(endpoint=second_endpoint).exists())
+
+    def test_failed_replacement_preserves_current_session_subscription(self) -> None:
+        self.login("hamlet")
+        self.assert_json_success(self.post_subscription("register", self.subscription_data()))
+        original = WebPushSubscription.objects.get()
+        replacement = self.subscription_data(ENDPOINT + "-replacement")
+        replacement["keys"] = {"p256dh": P256DH, "auth": "invalid"}
+        self.assert_json_error(
+            self.post_subscription("register", replacement), "Invalid web push encryption key."
+        )
+        with self.settings(WEB_PUSH_VAPID_PRIVATE_KEY=None):
+            self.assert_json_error(
+                self.post_subscription(
+                    "register", self.subscription_data(ENDPOINT + "-replacement")
+                ),
+                "Web push notifications are not configured.",
+            )
+        original.refresh_from_db()
+        self.assertEqual(original.endpoint, ENDPOINT)
+        self.assertEqual(original.auth, AUTH)
+        self.assertEqual(WebPushSubscription.objects.count(), 1)
+
     def test_other_session_cannot_take_over_or_remove_subscription(self) -> None:
         self.login("hamlet")
         self.assert_json_success(self.post_subscription("register", self.subscription_data()))
         original = WebPushSubscription.objects.get()
         self.client = self.client_class()
         self.login("hamlet")
+        other_endpoint = ENDPOINT + "-other-browser"
+        self.assert_json_success(
+            self.post_subscription("register", self.subscription_data(other_endpoint))
+        )
 
         data = self.assert_json_success(self.post_subscription("status", {"endpoint": ENDPOINT}))
         self.assertFalse(data["subscribed"])
@@ -160,7 +213,12 @@ class WebPushSubscriptionTest(ZulipTestCase):
         self.assert_json_success(self.post_subscription("unregister", {"endpoint": ENDPOINT}))
         original.refresh_from_db()
         self.assertNotEqual(original.session_id, self.client.session.session_key)
-        self.assertEqual(WebPushSubscription.objects.count(), 1)
+        self.assertTrue(
+            WebPushSubscription.objects.filter(
+                endpoint=other_endpoint, session_id=self.client.session.session_key
+            ).exists()
+        )
+        self.assertEqual(WebPushSubscription.objects.count(), 2)
 
     def test_other_user_cannot_take_over_or_remove_subscription(self) -> None:
         self.login("hamlet")

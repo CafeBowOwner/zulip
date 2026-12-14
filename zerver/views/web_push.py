@@ -109,6 +109,9 @@ def web_push_subscription(
                 stored_subscription.p256dh = subscription.keys.p256dh
                 stored_subscription.auth = subscription.keys.auth
                 stored_subscription.save(update_fields=["p256dh", "auth"])
+            WebPushSubscription.objects.filter(user=user_profile, session=session).exclude(
+                id=stored_subscription.id
+            ).delete()
         elif operation == "unregister":
             subscriptions.delete()
 

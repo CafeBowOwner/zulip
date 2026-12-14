@@ -13,6 +13,7 @@ from zerver.lib.push_notifications import (
 from zerver.lib.push_registration import handle_register_push_device_to_bouncer
 from zerver.lib.queue import retry_event
 from zerver.lib.remote_server import PushNotificationBouncerRetryLaterError
+from zerver.lib.web_push import handle_web_push_notification
 from zerver.worker.base import QueueProcessingWorker, assign_queue
 
 logger = logging.getLogger(__name__)
@@ -53,6 +54,10 @@ class PushNotificationsWorker(QueueProcessingWorker):
             elif event_type == "remove":
                 message_ids = event["message_ids"]
                 handle_remove_push_notification(event["user_profile_id"], message_ids)
+            elif event_type == "web_push":
+                handle_web_push_notification(
+                    event["user_profile_id"], event["subscription_id"], event["message_id"]
+                )
             else:
                 handle_push_notification(event["user_profile_id"], event)
         except PushNotificationBouncerRetryLaterError:

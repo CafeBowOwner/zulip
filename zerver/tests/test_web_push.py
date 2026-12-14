@@ -1,5 +1,6 @@
 import base64
 import hashlib
+from collections.abc import Callable
 from datetime import timedelta
 from unittest import mock
 
@@ -22,8 +23,15 @@ from zerver.actions.muted_users import do_mute_user
 from zerver.actions.user_settings import do_change_user_setting
 from zerver.actions.users import change_user_is_active
 from zerver.lib.push_notifications import handle_push_notification, handle_remove_push_notification
+from zerver.lib.queue import mobile_notifications_queue_name, queue_event_on_commit
+from zerver.lib.sessions import delete_session
+from zerver.lib.soft_deactivation import do_soft_deactivate_user
 from zerver.lib.test_classes import ZulipTestCase
-from zerver.lib.web_push import get_vapid_public_key, send_web_push_notification
+from zerver.lib.web_push import (
+    get_vapid_public_key,
+    handle_web_push_notification,
+    send_web_push_notification,
+)
 from zerver.models import Message, PushDeviceToken, UserMessage, WebPushSubscription
 
 
@@ -93,13 +101,17 @@ class WebPushTest(ZulipTestCase):
     @responses.activate
     def test_direct_delivery_encryption_and_vapid(self) -> None:
         responses.post(self.endpoint, status=201)
-        with mock.patch(
-            "zerver.lib.push_notifications.prepare_payload_and_send_push_notifications"
-        ) as mobile:
+        with (
+            mock.patch(
+                "zerver.lib.push_notifications.prepare_payload_and_send_push_notifications"
+            ) as mobile,
+            mock.patch("zerver.lib.web_push.queue_event_on_commit") as enqueue,
+        ):
             message_id = self.send_personal_message(
                 self.sender, self.user, "Private message content"
             )
             mobile.assert_not_called()
+            enqueue.assert_not_called()
         self.assert_length(responses.calls, 1)
         request = responses.calls[0].request
         self.assertEqual(request.headers["Content-Encoding"], "aes128gcm")
@@ -243,6 +255,14 @@ class WebPushTest(ZulipTestCase):
                 self.assertIsNone(get_vapid_public_key())
 
     @responses.activate
+    def test_no_registered_subscriptions(self) -> None:
+        self.subscription.delete()
+        with mock.patch("zerver.lib.web_push.queue_event_on_commit") as enqueue:
+            send_web_push_notification(self.user, 123)
+        enqueue.assert_not_called()
+        self.assert_length(responses.calls, 0)
+
+    @responses.activate
     def test_invalid_vapid_contact(self) -> None:
         with (
             override_settings(WEB_PUSH_VAPID_CONTACT="invalid"),
@@ -311,12 +331,29 @@ class WebPushTest(ZulipTestCase):
 
     @responses.activate
     def test_multiple_browser_subscriptions(self) -> None:
+        self.client = self.client_class()
+        self.login("hamlet")
         second_endpoint = "https://updates.push.services.mozilla.com/wpush/v2/second"
-        self.create_subscription(second_endpoint)
+        second_subscription = self.create_subscription(second_endpoint)
         responses.post(self.endpoint, status=201)
         responses.post(second_endpoint, status=201)
-        self.send_personal_message(self.sender, self.user)
+        with mock.patch(
+            "zerver.lib.web_push.queue_event_on_commit", wraps=queue_event_on_commit
+        ) as enqueue:
+            message_id = self.send_personal_message(self.sender, self.user)
+        enqueue.assert_called_once_with(
+            mobile_notifications_queue_name(self.user.id),
+            {
+                "type": "web_push",
+                "user_profile_id": self.user.id,
+                "subscription_id": second_subscription.id,
+                "message_id": message_id,
+            },
+        )
         self.assert_length(responses.calls, 2)
+        self.assertEqual(
+            [call.request.url for call in responses.calls], [self.endpoint, second_endpoint]
+        )
         request = responses.calls[1].request
         authorization = request.headers["Authorization"]
         assert isinstance(authorization, str)
@@ -328,3 +365,102 @@ class WebPushTest(ZulipTestCase):
             audience="https://updates.push.services.mozilla.com",
         )
         self.assertEqual(claims["aud"], "https://updates.push.services.mozilla.com")
+
+    def check_change_during_delivery(
+        self, change: Callable[[WebPushSubscription, int], None]
+    ) -> None:
+        self.client = self.client_class()
+        self.login("hamlet")
+        second_endpoint = "https://fcm.googleapis.com/fcm/send/second-browser"
+        second_subscription = self.create_subscription(second_endpoint)
+        self.assertNotEqual(second_subscription.session_id, self.subscription.session_id)
+
+        def update_other_browser(
+            request: requests.PreparedRequest,
+        ) -> tuple[int, dict[str, str], str]:
+            assert request.url is not None
+            self.assertEqual(request.url, self.endpoint)
+            assert isinstance(request.body, bytes)
+            payload = orjson.loads(self.decrypt_payload(request.body)[:-1])
+            change(second_subscription, payload["message_id"])
+            return 201, {}, ""
+
+        responses.add_callback(responses.POST, self.endpoint, callback=update_other_browser)
+        responses.post(second_endpoint, status=201)
+        self.send_personal_message(self.sender, self.user)
+        self.assert_length(responses.calls, 1)
+
+    @responses.activate
+    def test_session_revoked_during_delivery(self) -> None:
+        def revoke_session(subscription: WebPushSubscription, message_id: int) -> None:
+            delete_session(Session.objects.get(session_key=subscription.session_id))
+            self.assertFalse(Session.objects.filter(session_key=subscription.session_id).exists())
+            self.assertFalse(WebPushSubscription.objects.filter(id=subscription.id).exists())
+
+        self.check_change_during_delivery(revoke_session)
+
+    @responses.activate
+    def test_subscription_removed_during_delivery(self) -> None:
+        def remove_subscription(subscription: WebPushSubscription, message_id: int) -> None:
+            subscription_id = subscription.id
+            subscription.delete()
+            self.assertFalse(WebPushSubscription.objects.filter(id=subscription_id).exists())
+
+        self.check_change_during_delivery(remove_subscription)
+
+    @responses.activate
+    def test_message_read_during_delivery(self) -> None:
+        def mark_read(subscription: WebPushSubscription, message_id: int) -> None:
+            UserMessage.objects.filter(user_profile=self.user, message_id=message_id).update(
+                flags=UserMessage.flags.read
+            )
+
+        self.check_change_during_delivery(mark_read)
+
+    @responses.activate
+    def test_message_access_revoked_during_delivery(self) -> None:
+        def revoke_access(subscription: WebPushSubscription, message_id: int) -> None:
+            UserMessage.objects.filter(user_profile=self.user, message_id=message_id).delete()
+
+        self.check_change_during_delivery(revoke_access)
+
+    @responses.activate
+    def test_push_disabled_during_delivery(self) -> None:
+        def disable_push(subscription: WebPushSubscription, message_id: int) -> None:
+            do_change_user_setting(
+                self.user, "enable_offline_push_notifications", False, acting_user=None
+            )
+            do_change_user_setting(
+                self.user, "enable_online_push_notifications", False, acting_user=None
+            )
+
+        self.check_change_during_delivery(disable_push)
+
+    @responses.activate
+    def test_user_deactivated_during_delivery(self) -> None:
+        def deactivate_user(subscription: WebPushSubscription, message_id: int) -> None:
+            change_user_is_active(self.user, False)
+
+        self.check_change_during_delivery(deactivate_user)
+
+    @responses.activate
+    def test_queued_subscription_requires_matching_user(self) -> None:
+        message_id = self.send_personal_message(
+            self.sender, self.user, skip_capture_on_commit_callbacks=True
+        )
+        handle_web_push_notification(self.sender.id, self.subscription.id, message_id)
+        self.assert_length(responses.calls, 0)
+
+    @responses.activate
+    def test_queued_channel_without_usermessage_requires_long_term_idle(self) -> None:
+        message_id = self.send_stream_message(
+            self.example_user("iago"), "Denmark", skip_capture_on_commit_callbacks=True
+        )
+        UserMessage.objects.filter(user_profile=self.user, message_id=message_id).delete()
+        handle_web_push_notification(self.user.id, self.subscription.id, message_id)
+        self.assert_length(responses.calls, 0)
+        with self.assertLogs("zulip.soft_deactivation", level="INFO"):
+            do_soft_deactivate_user(self.user)
+        responses.post(self.endpoint, status=201)
+        handle_web_push_notification(self.user.id, self.subscription.id, message_id)
+        self.assert_length(responses.calls, 1)

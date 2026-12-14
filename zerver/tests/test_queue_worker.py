@@ -540,6 +540,9 @@ class WorkerTest(ZulipTestCase):
                     "zerver.worker.missedmessage_mobile_notifications.handle_register_push_device_to_bouncer"
                 ) as mock_handle_register,
                 patch(
+                    "zerver.worker.missedmessage_mobile_notifications.handle_web_push_notification"
+                ) as mock_handle_web_push,
+                patch(
                     "zerver.worker.missedmessage_mobile_notifications.initialize_push_notifications"
                 ),
             ):
@@ -549,6 +552,15 @@ class WorkerTest(ZulipTestCase):
                 fake_client.enqueue("missedmessage_mobile_notifications", event_new)
                 fake_client.enqueue("missedmessage_mobile_notifications", event_remove)
                 fake_client.enqueue("missedmessage_mobile_notifications", event_register)
+                fake_client.enqueue(
+                    "missedmessage_mobile_notifications",
+                    {
+                        "type": "web_push",
+                        "user_profile_id": 1,
+                        "subscription_id": 4,
+                        "message_id": 2,
+                    },
+                )
 
                 worker.start()
                 mock_handle_new.assert_called_once_with(event_new["user_profile_id"], event_new)
@@ -556,6 +568,7 @@ class WorkerTest(ZulipTestCase):
                     event_remove["user_profile_id"], event_remove["message_ids"]
                 )
                 mock_handle_register.assert_called_once_with(event_register["payload"])
+                mock_handle_web_push.assert_called_once_with(1, 4, 2)
 
             with (
                 patch(

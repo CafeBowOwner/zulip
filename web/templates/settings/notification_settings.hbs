@@ -216,8 +216,16 @@
         {{/unless}}
 
         {{#unless for_realm_settings}}
-            {{> ../components/action_button custom_classes="web-push-toggle" label=(t "Enable web push on this device") variant="outline" intent="neutral" hidden=true }}
-            <div class="web-push-status" role="status"></div>
+            <div class="web-push-settings">
+                <div class="web-push-state" id="web-push-state" role="status"></div>
+                <div class="web-push-permission" id="web-push-permission"></div>
+                <div class="web-push-actions">
+                    {{> ../components/action_button custom_classes="web-push-toggle" label=(t "Enable web push on this device") variant="outline" intent="neutral" hidden=true }}
+                    {{> ../components/action_button custom_classes="web-push-remove" label=(t "Disable web push on this device") variant="outline" intent="neutral" hidden=true }}
+                    {{> ../components/action_button custom_classes="web-push-test" label=(t "Show test notification") variant="outline" intent="neutral" hidden=true }}
+                </div>
+                <div class="web-push-status" role="status"></div>
+            </div>
         {{/unless}}
 
         {{#each notification_settings.mobile_notification_settings}}

@@ -573,6 +573,28 @@ input[type="checkbox"] {
     }
 }
 
+.web-push-settings {
+    margin-block: 0.5em 1em;
+    overflow-wrap: anywhere;
+
+    &:has(.web-push-state:empty) {
+        display: none;
+    }
+
+    .web-push-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5em;
+        margin-block: 0.5em;
+    }
+
+    .action-button {
+        max-width: 100%;
+        min-width: 0;
+        white-space: normal;
+    }
+}
+
 .send_test_notification {
     margin-bottom: 15px;
 }

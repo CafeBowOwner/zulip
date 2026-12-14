@@ -79,46 +79,125 @@ export async function disable(manager: PushManager): Promise<boolean> {
 }
 
 export async function set_up($container: JQuery): Promise<void> {
+    const $button = $container.find(".web-push-toggle");
+    const $test_button = $container.find(".web-push-test");
+    const $remove_button = $container.find(".web-push-remove");
+    const $state = $container.find(".web-push-state");
+    const $permission = $container.find(".web-push-permission");
+    const $status = $container.find(".web-push-status");
     if (
         !window.isSecureContext ||
         !("serviceWorker" in navigator) ||
         !window.PushManager ||
         !window.Notification
     ) {
+        $state.text($t({defaultMessage: "Web push is not supported in this browser."}));
         return;
     }
-    const $button = $container.find(".web-push-toggle");
-    const $status = $container.find(".web-push-status");
-    const failure = $t({
-        defaultMessage:
-            "Could not update web push notifications. Check your browser permissions and sign in again.",
-    });
+    $state.text($t({defaultMessage: "Checking web push registration…"}));
     try {
-        await navigator.serviceWorker.register("/service-worker.js");
-        const {pushManager} = await navigator.serviceWorker.ready;
-        const subscription = await pushManager.getSubscription();
-        const {public_key, subscribed} = await update_subscription("status", subscription);
-        if (public_key === null) {
-            return;
+        let registration: ServiceWorkerRegistration;
+        try {
+            await navigator.serviceWorker.register("/service-worker.js");
+            registration = await navigator.serviceWorker.ready;
+        } catch (error) {
+            const existing = await navigator.serviceWorker.getRegistration("/");
+            if (
+                existing?.scope !== new URL("/", window.location.href).href ||
+                existing.active?.scriptURL !==
+                    new URL("/service-worker.js", window.location.href).href
+            ) {
+                throw error;
+            }
+            // An expired sign-in can block script updates while local removal still works.
+            registration = existing;
         }
-        let enabled = subscription !== null && subscribed;
+        const {pushManager} = registration;
+        const subscription = await pushManager.getSubscription();
+        let browser_subscribed = subscription !== null;
+        let server_subscribed: boolean | undefined;
+        let public_key: string | null = null;
+        try {
+            const result = await update_subscription("status", subscription);
+            public_key = result.public_key;
+            server_subscribed = result.subscribed;
+            if (public_key === null && !browser_subscribed) {
+                $state.text("");
+                return;
+            }
+            if (public_key === null) {
+                $status.text($t({defaultMessage: "Web push is not configured on this server."}));
+            }
+        } catch {
+            $status.text(
+                $t({
+                    defaultMessage:
+                        "Could not check web push registration. Check your connection and sign in again.",
+                }),
+            );
+        }
+        let busy = false;
         function render(): void {
+            $state.text(
+                !browser_subscribed
+                    ? $t({defaultMessage: "Web push is off on this device."})
+                    : server_subscribed === true
+                      ? $t({defaultMessage: "Web push is registered for this device."})
+                      : server_subscribed === false
+                        ? $t({
+                              defaultMessage: "Web push is off for this sign-in.",
+                          })
+                        : $t({defaultMessage: "Web push registration could not be checked."}),
+            );
+            $permission.text(
+                Notification.permission === "denied"
+                    ? $t({
+                          defaultMessage:
+                              "Notifications are blocked by your browser. Allow notifications in your browser or device settings, then reopen these settings.",
+                      })
+                    : Notification.permission === "granted"
+                      ? $t({defaultMessage: "Browser notification permission is allowed."})
+                      : $t({
+                            defaultMessage:
+                                "Your browser will ask for notification permission when you enable web push.",
+                        }),
+            );
             $button
-                .find(".action-button-label")
-                .text(
-                    enabled
-                        ? $t({defaultMessage: "Disable web push on this device"})
-                        : $t({defaultMessage: "Enable web push on this device"}),
+                .attr("aria-describedby", "web-push-state web-push-permission")
+                .toggleClass("hide", browser_subscribed && server_subscribed !== false)
+                .prop(
+                    "disabled",
+                    busy || public_key === null || Notification.permission === "denied",
                 );
-            $button.prop("disabled", false).removeClass("hide");
+            $remove_button
+                .attr("aria-describedby", "web-push-state web-push-permission")
+                .toggleClass("hide", !browser_subscribed)
+                .prop("disabled", busy);
+            $test_button
+                .toggleClass(
+                    "hide",
+                    !browser_subscribed ||
+                        server_subscribed !== true ||
+                        public_key === null ||
+                        Notification.permission !== "granted",
+                )
+                .prop("disabled", busy);
         }
         render();
-        const toggle = async (): Promise<void> => {
-            $button.prop("disabled", true);
+        const toggle = async (disabling: boolean): Promise<void> => {
+            if (busy) {
+                return;
+            }
+            busy = true;
+            render();
             $status.empty();
             try {
-                if (enabled) {
-                    if (!(await disable(pushManager))) {
+                if (disabling) {
+                    const removed = await disable(pushManager);
+                    browser_subscribed = false;
+                    server_subscribed = false;
+                    if (!removed) {
+                        server_subscribed = undefined;
                         $status.text(
                             $t({
                                 defaultMessage:
@@ -127,19 +206,91 @@ export async function set_up($container: JQuery): Promise<void> {
                         );
                     }
                 } else {
+                    assert(public_key !== null);
                     await enable(pushManager, public_key);
+                    browser_subscribed = true;
+                    server_subscribed = true;
                 }
-                enabled = !enabled;
             } catch {
-                $status.text(failure);
+                server_subscribed = undefined;
+                try {
+                    browser_subscribed = (await pushManager.getSubscription()) !== null;
+                } catch {
+                    // Preserve the available removal action when browser state is unavailable.
+                }
+                $status.text(
+                    disabling
+                        ? $t({
+                              defaultMessage:
+                                  "Could not stop web push on this device. Block notifications in your browser settings and try again.",
+                          })
+                        : Notification.permission !== "granted"
+                          ? $t({
+                                defaultMessage:
+                                    "Notification permission was not granted. Allow notifications in your browser or device settings, then try again.",
+                            })
+                          : $t({
+                                defaultMessage:
+                                    "Could not enable web push. Check your connection and sign in again.",
+                            }),
+                );
             } finally {
+                busy = false;
                 render();
             }
         };
         $button.off("click").on("click", () => {
-            void toggle();
+            void toggle(false);
+        });
+        $remove_button.off("click").on("click", () => {
+            void toggle(true);
+        });
+        const show_test_notification = async (): Promise<void> => {
+            if (
+                busy ||
+                !browser_subscribed ||
+                server_subscribed !== true ||
+                Notification.permission !== "granted"
+            ) {
+                render();
+                return;
+            }
+            busy = true;
+            render();
+            $status.empty();
+            try {
+                await registration.showNotification("Zulip", {
+                    body: "新しいメッセージがあります",
+                    tag: "zulip-web-push-test",
+                });
+                $status.text(
+                    $t({
+                        defaultMessage:
+                            "Local test notification requested. This does not test delivery from the server. Tapping it only dismisses it.",
+                    }),
+                );
+            } catch {
+                $status.text(
+                    $t({
+                        defaultMessage:
+                            "Could not show a local test notification. Check your browser and device notification settings.",
+                    }),
+                );
+            } finally {
+                busy = false;
+                render();
+            }
+        };
+        $test_button.off("click").on("click", () => {
+            void show_test_notification();
         });
     } catch {
-        $status.text(failure);
+        $state.text($t({defaultMessage: "Web push registration could not be checked."}));
+        $status.text(
+            $t({
+                defaultMessage:
+                    "Could not access web push in this browser. Check your browser permissions and try again.",
+            }),
+        );
     }
 }

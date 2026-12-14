@@ -52,9 +52,22 @@ content. Tap a notification to open the message. You may need to sign in again.
      this device** and allow notifications when prompted.
 </FlattenedSteps>
 
+The settings show whether web push is registered for this device and whether
+browser notification permission is allowed. Registration does not confirm
+that notifications can reach your device. If your browser blocks notifications,
+allow them in your browser or device settings, then reopen Zulip's notification
+settings. On iOS and iPadOS, use the installed home screen app.
+
+When registration is confirmed and browser permission is allowed, select
+**Show test notification** to request a notification locally. This test does
+not contact the server or test push delivery. It shows the same generic text
+as message notifications. Tapping it only dismisses it.
+
 To stop notifications on this device, select **Disable web push on this
-device** in the same section. After logging out of Zulip, you need to
-enable web push again when you sign back in.
+device** in the same section. You can disable an existing browser registration
+even when permission is blocked or sign-in has expired. If Zulip cannot confirm
+removal on the server, it reports that separately from removal on your device.
+After logging out of Zulip, you need to enable web push again when you sign back in.
 
 ## End-to-end encryption (E2EE) for mobile push notifications
 

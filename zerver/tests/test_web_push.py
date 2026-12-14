@@ -18,9 +18,12 @@ from django.test import override_settings
 from django.utils.timezone import now as timezone_now
 from typing_extensions import override
 
+from zerver.actions.message_flags import do_update_message_flags
 from zerver.actions.message_send import get_recipient_info
 from zerver.actions.muted_users import do_mute_user
+from zerver.actions.streams import do_change_subscription_property
 from zerver.actions.user_settings import do_change_user_setting
+from zerver.actions.user_topics import do_set_user_topic_visibility_policy
 from zerver.actions.users import change_user_is_active
 from zerver.lib.push_notifications import handle_push_notification, handle_remove_push_notification
 from zerver.lib.queue import mobile_notifications_queue_name, queue_event_on_commit
@@ -32,7 +35,15 @@ from zerver.lib.web_push import (
     handle_web_push_notification,
     send_web_push_notification,
 )
-from zerver.models import Message, PushDeviceToken, UserMessage, WebPushSubscription
+from zerver.models import (
+    Message,
+    PushDeviceToken,
+    Stream,
+    Subscription,
+    UserMessage,
+    UserTopic,
+    WebPushSubscription,
+)
 
 
 @override_settings(
@@ -319,6 +330,180 @@ class WebPushTest(ZulipTestCase):
             do_mute_user(self.user, self.sender)
         self.send_personal_message(self.sender, self.user)
         self.assert_length(responses.calls, 0)
+
+    def subscribe_to_web_push_channel(self) -> Stream:
+        stream = self.subscribe(self.user, "web-push-channel")
+        self.subscribe(self.sender, stream.name)
+        return stream
+
+    def set_channel_push_notifications(self, stream: Stream, enabled: bool) -> None:
+        subscription = Subscription.objects.get(user_profile=self.user, recipient=stream.recipient)
+        with self.captureOnCommitCallbacks(execute=True):
+            do_change_subscription_property(
+                self.user,
+                subscription,
+                stream,
+                "push_notifications",
+                enabled,
+                acting_user=self.user,
+            )
+
+    def assert_channel_deliveries(self, message_ids: list[int]) -> None:
+        self.assertEqual(
+            [call.request.url for call in responses.calls], [self.endpoint] * len(message_ids)
+        )
+        for call, message_id in zip(responses.calls, message_ids, strict=True):
+            body = call.request.body
+            assert isinstance(body, bytes)
+            self.assertEqual(
+                self.decrypt_payload(body), orjson.dumps({"message_id": message_id}) + b"\x02"
+            )
+
+    @responses.activate
+    def test_channel_mentions_without_channel_notifications(self) -> None:
+        stream = self.subscribe_to_web_push_channel()
+        responses.post(self.endpoint, status=201)
+
+        ordinary_id = self.send_stream_message(self.sender, stream.name, "Ordinary message")
+        self.assert_channel_deliveries([])
+        mention_id = self.send_stream_message(
+            self.sender, stream.name, f"Personal mention @**{self.user.full_name}**", "mention"
+        )
+        self.assert_channel_deliveries([mention_id])
+        self.assertFalse(
+            UserMessage.objects.get(
+                user_profile=self.user, message_id=ordinary_id
+            ).flags.active_mobile_push_notification
+        )
+        user_message = UserMessage.objects.get(user_profile=self.user, message_id=mention_id)
+        self.assertTrue(user_message.flags.mentioned)
+        self.assertTrue(user_message.flags.active_mobile_push_notification)
+        wildcard_id = self.send_stream_message(
+            self.sender, stream.name, "Wildcard mention @**all**", "wildcard"
+        )
+        self.assertTrue(
+            UserMessage.objects.get(
+                user_profile=self.user, message_id=wildcard_id
+            ).flags.stream_wildcard_mentioned
+        )
+        self.assert_channel_deliveries([mention_id, wildcard_id])
+
+    @responses.activate
+    def test_channel_subscription_overrides_global_notifications(self) -> None:
+        stream = self.subscribe_to_web_push_channel()
+        responses.post(self.endpoint, status=201)
+
+        self.send_stream_message(self.sender, stream.name)
+        self.assert_channel_deliveries([])
+        with self.captureOnCommitCallbacks(execute=True):
+            do_change_user_setting(
+                self.user, "enable_stream_push_notifications", True, acting_user=self.user
+            )
+        inherited_id = self.send_stream_message(self.sender, stream.name)
+        self.assert_channel_deliveries([inherited_id])
+        self.set_channel_push_notifications(stream, False)
+        self.send_stream_message(self.sender, stream.name)
+        self.assert_channel_deliveries([inherited_id])
+        with self.captureOnCommitCallbacks(execute=True):
+            do_change_user_setting(
+                self.user, "enable_stream_push_notifications", False, acting_user=self.user
+            )
+        self.set_channel_push_notifications(stream, True)
+        enabled_id = self.send_stream_message(self.sender, stream.name)
+        self.assert_channel_deliveries([inherited_id, enabled_id])
+
+    @responses.activate
+    def test_muted_channel_notifications(self) -> None:
+        stream = self.subscribe_to_web_push_channel()
+        self.set_channel_push_notifications(stream, True)
+        subscription = Subscription.objects.get(user_profile=self.user, recipient=stream.recipient)
+        with self.captureOnCommitCallbacks(execute=True):
+            do_change_subscription_property(
+                self.user, subscription, stream, "is_muted", True, acting_user=self.user
+            )
+        responses.post(self.endpoint, status=201)
+        self.send_stream_message(self.sender, stream.name, "Ordinary message")
+        wildcard_id = self.send_stream_message(
+            self.sender, stream.name, "Wildcard mention @**all**"
+        )
+        self.assertTrue(
+            UserMessage.objects.get(
+                user_profile=self.user, message_id=wildcard_id
+            ).flags.stream_wildcard_mentioned
+        )
+        self.assert_channel_deliveries([])
+        mention_id = self.send_stream_message(
+            self.sender, stream.name, f"Personal mention @**{self.user.full_name}**", "mention"
+        )
+        self.assert_channel_deliveries([mention_id])
+        with self.captureOnCommitCallbacks(execute=True):
+            do_set_user_topic_visibility_policy(
+                self.user, stream, "unmuted", visibility_policy=UserTopic.VisibilityPolicy.UNMUTED
+            )
+        unmuted_id = self.send_stream_message(
+            self.sender, stream.name, "Explicitly unmuted topic", "unmuted"
+        )
+        self.assert_channel_deliveries([mention_id, unmuted_id])
+
+    @responses.activate
+    def test_muted_topic_notifications(self) -> None:
+        stream = self.subscribe_to_web_push_channel()
+        self.set_channel_push_notifications(stream, True)
+        with self.captureOnCommitCallbacks(execute=True):
+            do_set_user_topic_visibility_policy(
+                self.user, stream, "muted", visibility_policy=UserTopic.VisibilityPolicy.MUTED
+            )
+        responses.post(self.endpoint, status=201)
+        self.send_stream_message(self.sender, stream.name, "Ordinary message", "muted")
+        wildcard_id = self.send_stream_message(
+            self.sender, stream.name, "Wildcard mention @**all**", "muted"
+        )
+        self.assertTrue(
+            UserMessage.objects.get(
+                user_profile=self.user, message_id=wildcard_id
+            ).flags.stream_wildcard_mentioned
+        )
+        self.assert_channel_deliveries([])
+        mention_id = self.send_stream_message(
+            self.sender, stream.name, f"Personal mention @**{self.user.full_name}**", "muted"
+        )
+        self.assert_channel_deliveries([mention_id])
+        unmuted_id = self.send_stream_message(
+            self.sender, stream.name, "Different unmuted topic", "unmuted"
+        )
+        self.assert_channel_deliveries([mention_id, unmuted_id])
+
+    @responses.activate
+    def test_muted_sender_channel_notifications(self) -> None:
+        stream = self.subscribe_to_web_push_channel()
+        self.set_channel_push_notifications(stream, True)
+        responses.post(self.endpoint, status=201)
+        delivered_id = self.send_stream_message(self.sender, stream.name)
+        self.assert_channel_deliveries([delivered_id])
+        with self.captureOnCommitCallbacks(execute=True):
+            do_mute_user(self.user, self.sender)
+        for content in ["Ordinary message", f"Personal mention @**{self.user.full_name}**"]:
+            message_id = self.send_stream_message(self.sender, stream.name, content)
+            user_message = UserMessage.objects.get(user_profile=self.user, message_id=message_id)
+            self.assertTrue(user_message.flags.read)
+            self.assertFalse(user_message.flags.active_mobile_push_notification)
+        self.assert_channel_deliveries([delivered_id])
+
+    @responses.activate
+    def test_channel_message_read_before_dispatch(self) -> None:
+        stream = self.subscribe_to_web_push_channel()
+        with self.captureOnCommitCallbacks(execute=True):
+            message_id = self.send_stream_message(
+                self.sender,
+                stream.name,
+                f"Personal mention @**{self.user.full_name}**",
+                skip_capture_on_commit_callbacks=True,
+            )
+            do_update_message_flags(self.user, "add", "read", [message_id])
+        self.assert_channel_deliveries([])
+        user_message = UserMessage.objects.get(user_profile=self.user, message_id=message_id)
+        self.assertTrue(user_message.flags.read)
+        self.assertFalse(user_message.flags.active_mobile_push_notification)
 
     @responses.activate
     def test_inactive_user_or_realm(self) -> None:

@@ -23,6 +23,7 @@ class TestExceptionFilter(ZulipTestCase):
                 "content": "secret msg",
                 "realm_counts": "private",
                 "installation_counts": "private",
+                "subscription": '{"endpoint":"https://push.example/private","keys":{"auth":"secret"}}',
                 "normal_field": "safe",
             },
         )
@@ -36,6 +37,7 @@ class TestExceptionFilter(ZulipTestCase):
             "content",
             "realm_counts",
             "installation_counts",
+            "subscription",
         ]:
             self.assertEqual(cleaned.get(var), "**********")
 

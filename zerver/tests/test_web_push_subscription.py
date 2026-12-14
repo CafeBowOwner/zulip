@@ -1,8 +1,10 @@
 import base64
 import hashlib
+import sys
 from collections.abc import Mapping
 from datetime import timedelta
 from typing import TYPE_CHECKING
+from unittest import mock
 
 import orjson
 import time_machine
@@ -13,7 +15,9 @@ from django.contrib.sessions.models import Session
 from django.test import RequestFactory, override_settings
 from django.utils.crypto import get_random_string
 from django.utils.timezone import now as timezone_now
+from django.views.debug import ExceptionReporter
 
+from zerver.filters import ZulipExceptionReporterFilter
 from zerver.lib.exceptions import JsonableError
 from zerver.lib.sessions import delete_user_sessions
 from zerver.lib.test_classes import ZulipTestCase
@@ -96,6 +100,37 @@ class WebPushSubscriptionTest(ZulipTestCase):
         self.assert_json_success(self.post_subscription("register", subscription))
         self.assertEqual(WebPushSubscription.objects.count(), 1)
         self.assertEqual(WebPushSubscription.objects.get().auth, updated_auth)
+
+    @override_settings(DEBUG=False)
+    def test_exception_report_redacts_subscription_credentials(self) -> None:
+        self.login("hamlet")
+        request = RequestFactory().post(
+            "/json/web_push/subscription",
+            {
+                "operation": "register",
+                "subscription": orjson.dumps(self.subscription_data()).decode(),
+            },
+        )
+        request.session = self.client.session
+        user = self.example_user("hamlet")
+        request.user = user
+        with mock.patch.object(
+            WebPushSubscription.objects,
+            "get_or_create",
+            side_effect=RuntimeError("Database failure"),
+        ):
+            try:
+                web_push_subscription(request, user, operation="register")
+            except RuntimeError:
+                exc_type, exc_value, traceback = sys.exc_info()
+            else:
+                self.fail("Expected database failure")
+        reporter = ExceptionReporter(request, exc_type, exc_value, traceback)
+        reporter.filter = ZulipExceptionReporterFilter()
+        report = reporter.get_traceback_text()
+        self.assertNotIn(ENDPOINT, report)
+        self.assertNotIn(P256DH, report)
+        self.assertNotIn(AUTH, report)
 
     def test_supported_push_services(self) -> None:
         self.login("hamlet")

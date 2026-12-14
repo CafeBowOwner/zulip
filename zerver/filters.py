@@ -26,6 +26,7 @@ class ZulipExceptionReporterFilter(SafeExceptionReporterFilter):
             "api-key",
             "subject",
             "stream",
+            "subscription",
             "subscriptions",
             "to",
             "csrfmiddlewaretoken",

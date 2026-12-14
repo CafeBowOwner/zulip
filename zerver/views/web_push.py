@@ -6,6 +6,7 @@ from django.db import transaction
 from django.http import HttpRequest, HttpResponse
 from django.utils.timezone import now as timezone_now
 from django.utils.translation import gettext as _
+from django.views.decorators.debug import sensitive_variables
 from pydantic import BaseModel, ConfigDict, Field, Json, StringConstraints
 
 from zerver.decorator import human_users_only
@@ -33,6 +34,7 @@ class WebPushSubscriptionData(BaseModel):
     expiration_time: Annotated[float | None, Field(alias="expirationTime")] = None
 
 
+@sensitive_variables()
 @human_users_only
 @typed_endpoint
 def web_push_subscription(

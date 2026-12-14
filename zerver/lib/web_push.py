@@ -68,22 +68,22 @@ def send_web_push_notification(user_profile: UserProfile, message_id: int) -> No
     if not _web_push_enabled_for_user(user_profile):
         return
 
-    subscriptions = list(
+    subscription_ids = list(
         WebPushSubscription.objects.filter(user=user_profile)
-        .select_related("session")
         .order_by("id")
+        .values_list("id", flat=True)
     )
-    if not subscriptions:
+    if not subscription_ids:
         return
-    _send_web_push_to_subscription(user_profile, subscriptions[0], message_id)
+    handle_web_push_notification(user_profile.id, subscription_ids[0], message_id)
     # Separate jobs recheck authorization after earlier network requests.
-    for subscription in subscriptions[1:]:
+    for subscription_id in subscription_ids[1:]:
         queue_event_on_commit(
             mobile_notifications_queue_name(user_profile.id),
             {
                 "type": "web_push",
                 "user_profile_id": user_profile.id,
-                "subscription_id": subscription.id,
+                "subscription_id": subscription_id,
                 "message_id": message_id,
             },
         )

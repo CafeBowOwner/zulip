@@ -21,6 +21,7 @@ from typing_extensions import override
 from zerver.actions.message_flags import do_update_message_flags
 from zerver.actions.message_send import get_recipient_info
 from zerver.actions.muted_users import do_mute_user
+from zerver.actions.realm_settings import do_deactivate_realm
 from zerver.actions.streams import do_change_subscription_property
 from zerver.actions.user_settings import do_change_user_setting
 from zerver.actions.user_topics import do_set_user_topic_visibility_policy
@@ -38,9 +39,11 @@ from zerver.lib.web_push import (
 from zerver.models import (
     Message,
     PushDeviceToken,
+    Realm,
     Stream,
     Subscription,
     UserMessage,
+    UserProfile,
     UserTopic,
     WebPushSubscription,
 )
@@ -85,6 +88,11 @@ class WebPushTest(ZulipTestCase):
             endpoint_hash=hashlib.sha256(endpoint.encode()).hexdigest(),
             p256dh=base64.urlsafe_b64encode(self.browser_public_key).rstrip(b"=").decode(),
             auth=base64.urlsafe_b64encode(self.auth).rstrip(b"=").decode(),
+        )
+
+    def create_pending_dm(self) -> int:
+        return self.send_personal_message(
+            self.sender, self.user, skip_capture_on_commit_callbacks=True
         )
 
     def decrypt_payload(self, body: bytes) -> bytes:
@@ -157,9 +165,7 @@ class WebPushTest(ZulipTestCase):
         )
 
     def test_browser_only_recipient_is_eligible(self) -> None:
-        message_id = self.send_personal_message(
-            self.sender, self.user, skip_capture_on_commit_callbacks=True
-        )
+        message_id = self.create_pending_dm()
         message = Message.objects.get(id=message_id)
         info = get_recipient_info(
             realm_id=self.user.realm_id,
@@ -186,10 +192,51 @@ class WebPushTest(ZulipTestCase):
         self.assertNotIn(self.user.id, info.push_device_registered_user_ids)
 
     @responses.activate
+    def test_first_subscription_rechecks_read_message(self) -> None:
+        message_id = self.create_pending_dm()
+        with self.captureOnCommitCallbacks(execute=True):
+            do_update_message_flags(self.user, "add", "read", [message_id])
+        responses.post(self.endpoint, status=201)
+        send_web_push_notification(self.user, message_id)
+        self.assert_length(responses.calls, 0)
+
+    @responses.activate
+    def test_first_subscription_rechecks_message_access(self) -> None:
+        message_id = self.create_pending_dm()
+        UserMessage.objects.filter(user_profile=self.user, message_id=message_id).delete()
+        responses.post(self.endpoint, status=201)
+        send_web_push_notification(self.user, message_id)
+        self.assert_length(responses.calls, 0)
+
+    @responses.activate
+    def test_first_subscription_rechecks_user_status(self) -> None:
+        message_id = self.create_pending_dm()
+        change_user_is_active(UserProfile.objects.get(id=self.user.id), False)
+        self.assertTrue(self.user.is_active)
+        responses.post(self.endpoint, status=201)
+        send_web_push_notification(self.user, message_id)
+        self.assert_length(responses.calls, 0)
+
+    @responses.activate
+    def test_first_subscription_rechecks_push_preferences(self) -> None:
+        message_id = self.create_pending_dm()
+        current_user = UserProfile.objects.get(id=self.user.id)
+        with self.captureOnCommitCallbacks(execute=True):
+            do_change_user_setting(
+                current_user, "enable_offline_push_notifications", False, acting_user=None
+            )
+            do_change_user_setting(
+                current_user, "enable_online_push_notifications", False, acting_user=None
+            )
+        self.assertTrue(self.user.enable_offline_push_notifications)
+        self.assertTrue(self.user.enable_online_push_notifications)
+        responses.post(self.endpoint, status=201)
+        send_web_push_notification(self.user, message_id)
+        self.assert_length(responses.calls, 0)
+
+    @responses.activate
     def test_read_inaccessible_and_disabled_notifications(self) -> None:
-        message_id = self.send_personal_message(
-            self.sender, self.user, skip_capture_on_commit_callbacks=True
-        )
+        message_id = self.create_pending_dm()
         UserMessage.objects.filter(user_profile=self.user, message_id=message_id).update(
             flags=UserMessage.flags.read
         )
@@ -215,17 +262,19 @@ class WebPushTest(ZulipTestCase):
 
     @responses.activate
     def test_expired_subscriptions(self) -> None:
+        message_id = self.create_pending_dm()
         self.subscription.delete()
         for status in [404, 410]:
             with self.subTest(status=status):
                 subscription = self.create_subscription(self.endpoint)
                 responses.post(self.endpoint, status=status)
-                send_web_push_notification(self.user, 123)
+                send_web_push_notification(self.user, message_id)
                 self.assertFalse(WebPushSubscription.objects.filter(id=subscription.id).exists())
                 responses.reset()
 
     @responses.activate
     def test_transient_errors_and_redirects(self) -> None:
+        message_id = self.create_pending_dm()
         errors: list[tuple[int, str | Exception, dict[str, str]]] = [
             (503, "", {}),
             (200, requests.ConnectionError(), {}),
@@ -235,7 +284,7 @@ class WebPushTest(ZulipTestCase):
             with self.subTest(status=status, body=body):
                 responses.post(self.endpoint, status=status, body=body, headers=headers)
                 with self.assertLogs("zerver.lib.web_push", level="WARNING"):
-                    send_web_push_notification(self.user, 123)
+                    send_web_push_notification(self.user, message_id)
                 self.assert_length(responses.calls, 1)
                 self.assertTrue(
                     WebPushSubscription.objects.filter(id=self.subscription.id).exists()
@@ -244,19 +293,21 @@ class WebPushTest(ZulipTestCase):
 
     @responses.activate
     def test_invalid_sessions_are_removed(self) -> None:
+        message_id = self.create_pending_dm()
         session = Session.objects.get(session_key=self.subscription.session_id)
         session.expire_date = timezone_now() - timedelta(seconds=1)
         session.save(update_fields=["expire_date"])
-        send_web_push_notification(self.user, 123)
+        send_web_push_notification(self.user, message_id)
         self.assertFalse(WebPushSubscription.objects.filter(id=self.subscription.id).exists())
         self.assert_length(responses.calls, 0)
 
     @responses.activate
     def test_stale_session_auth_hash(self) -> None:
+        message_id = self.create_pending_dm()
         session = self.client.session
         session[HASH_SESSION_KEY] = "invalid"
         session.save()
-        send_web_push_notification(self.user, 123)
+        send_web_push_notification(self.user, message_id)
         self.assertFalse(WebPushSubscription.objects.filter(id=self.subscription.id).exists())
         self.assert_length(responses.calls, 0)
 
@@ -275,18 +326,20 @@ class WebPushTest(ZulipTestCase):
 
     @responses.activate
     def test_invalid_vapid_contact(self) -> None:
+        message_id = self.create_pending_dm()
         with (
             override_settings(WEB_PUSH_VAPID_CONTACT="invalid"),
             self.assertLogs("zerver.lib.web_push", level="WARNING"),
         ):
-            send_web_push_notification(self.user, 123)
+            send_web_push_notification(self.user, message_id)
         self.assert_length(responses.calls, 0)
 
     @responses.activate
     def test_untrusted_stored_endpoint(self) -> None:
+        message_id = self.create_pending_dm()
         self.subscription.endpoint = "https://127.0.0.1/internal"
         self.subscription.save(update_fields=["endpoint"])
-        send_web_push_notification(self.user, 123)
+        send_web_push_notification(self.user, message_id)
         self.assertFalse(WebPushSubscription.objects.filter(id=self.subscription.id).exists())
         self.assert_length(responses.calls, 0)
 
@@ -507,12 +560,23 @@ class WebPushTest(ZulipTestCase):
 
     @responses.activate
     def test_inactive_user_or_realm(self) -> None:
+        message_id = self.create_pending_dm()
+        responses.post(self.endpoint, status=201)
         change_user_is_active(self.user, False)
-        send_web_push_notification(self.user, 123)
-        change_user_is_active(self.user, True)
-        self.user.realm.deactivated = True
-        send_web_push_notification(self.user, 123)
+        send_web_push_notification(self.user, message_id)
         self.assert_length(responses.calls, 0)
+        change_user_is_active(self.user, True)
+        send_web_push_notification(self.user, message_id)
+        self.assert_length(responses.calls, 1)
+        do_deactivate_realm(
+            Realm.objects.get(id=self.user.realm_id),
+            acting_user=None,
+            deactivation_reason="owner_request",
+            email_owners=False,
+        )
+        self.assertFalse(self.user.realm.deactivated)
+        send_web_push_notification(self.user, message_id)
+        self.assert_length(responses.calls, 1)
 
     @responses.activate
     def test_multiple_browser_subscriptions(self) -> None:
@@ -630,9 +694,7 @@ class WebPushTest(ZulipTestCase):
 
     @responses.activate
     def test_queued_subscription_requires_matching_user(self) -> None:
-        message_id = self.send_personal_message(
-            self.sender, self.user, skip_capture_on_commit_callbacks=True
-        )
+        message_id = self.create_pending_dm()
         handle_web_push_notification(self.sender.id, self.subscription.id, message_id)
         self.assert_length(responses.calls, 0)
 

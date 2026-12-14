@@ -25,7 +25,7 @@ run_test("worker opens only a local message link after restart", async () => {
                     return shown;
                 },
                 async showNotification(title, options) {
-                    shown.push({title, tag: options.tag, data: structuredClone(options.data)});
+                    shown.push({title, ...structuredClone(options)});
                 },
             },
             clients: {
@@ -47,6 +47,8 @@ run_test("worker opens only a local message link after restart", async () => {
         {message_id: -1},
         {message_id: "https://example.com"},
         {message_id: 12, url: "//example.com"},
+        {message_id: 42, title: "Private sender"},
+        {message_id: 42, body: "Private message"},
         {message_id: 42},
     ]) {
         start_worker().push({data: {json: () => data}, waitUntil});
@@ -54,7 +56,14 @@ run_test("worker opens only a local message link after restart", async () => {
     await Promise.all(pending);
     start_worker().push({data: {json: () => ({message_id: 42})}, waitUntil});
     await Promise.all(pending);
-    assert.deepEqual(shown, [{title: "Zulip", tag: "zulip-message-42", data: {message_id: 42}}]);
+    assert.deepEqual(shown, [
+        {
+            title: "Zulip",
+            body: "新しいメッセージがあります",
+            tag: "zulip-message-42",
+            data: {message_id: 42},
+        },
+    ]);
     for (const data of [{message_id: "//example.com"}, shown[0].data]) {
         start_worker().notificationclick({notification: {data, close() {}}, waitUntil});
     }

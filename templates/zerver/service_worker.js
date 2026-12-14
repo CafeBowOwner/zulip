@@ -29,7 +29,11 @@ async function show_notification(message_id) {
     } catch {
         // Some browsers support display but cannot enumerate notifications.
     }
-    await globalThis.registration.showNotification("Zulip", {tag, data: {message_id}});
+    await globalThis.registration.showNotification("Zulip", {
+        body: "新しいメッセージがあります",
+        tag,
+        data: {message_id},
+    });
 }
 
 globalThis.addEventListener("push", (event) => {

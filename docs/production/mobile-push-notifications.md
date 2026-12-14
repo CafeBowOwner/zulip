@@ -20,7 +20,8 @@ server sends an encrypted message ID directly to the browser's push
 service. It needs outbound HTTPS access to the relevant providers
 (`fcm.googleapis.com`, `web.push.apple.com`, or
 `updates.push.services.mozilla.com`). The push service can observe timing
-and device endpoints. The notification displays only “Zulip”.
+and device endpoints. The notification displays the title “Zulip” and the
+fixed body “新しいメッセージがあります”, without the sender or message content.
 
 To enable Web Push, apply the database migrations and generate a private
 P-256 key once for the server. Run the following in a private terminal

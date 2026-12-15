@@ -4234,7 +4234,7 @@ msgid ""
 "The channel exists but does not have any subscribers."
 msgstr ""
 "あなたのボット {bot_identity} がチャンネル {channel_name} にメッセージを送信"
-"しようとしました。チャンネルは存在しますが、購読者が一人もいません。"
+"しようとしました。チャンネルは存在しますが、フォロワーがいません。"
 
 #: zerver/actions/message_send.py
 msgid "Widgets: API programmer sent invalid JSON content"
@@ -4361,7 +4361,7 @@ msgstr "{channel_name} という名前のチャンネルは既に存在します
 
 #: zerver/actions/streams.py
 msgid "Channel is private and have no subscribers"
-msgstr "チャンネルはプライベートで、購読者がいません"
+msgstr "非公開チャンネルで、フォロワーがいません"
 
 #: zerver/actions/streams.py
 #, python-brace-format
@@ -7368,24 +7368,22 @@ msgstr ""
 #: zerver/views/streams.py
 #, python-brace-format
 msgid "{user_full_name} subscribed you to {channel_name}."
-msgstr "{user_full_name} があなたを {channel_name} に追加しました。"
+msgstr "{user_full_name} があなたを {channel_name} のフォロワーに追加しました。"
 
 #: zerver/views/streams.py
 #, python-brace-format
 msgid "{user_full_name} subscribed you to the following channels:"
-msgstr "{user_full_name} があなたを以下のチャンネルに登録しました："
+msgstr "{user_full_name} があなたを以下のチャンネルのフォロワーに追加しました："
 
 #: zerver/views/streams.py
-#, fuzzy, python-brace-format
-#| msgid "{user_full_name} subscribed you to {channel_name}."
+#, python-brace-format
 msgid "{user_full_name} unsubscribed you from {channel_name}."
-msgstr "{user_full_name} があなたを {channel_name} に追加しました。"
+msgstr "{user_full_name} があなたを {channel_name} のフォロワーから外しました。"
 
 #: zerver/views/streams.py
-#, fuzzy, python-brace-format
-#| msgid "{user_full_name} subscribed you to the following channels:"
+#, python-brace-format
 msgid "{user_full_name} unsubscribed you from the following channels:"
-msgstr "{user_full_name} があなたを以下のチャンネルに登録しました："
+msgstr "{user_full_name} があなたを以下のチャンネルのフォロワーから外しました："
 
 #: zerver/views/streams.py
 #, python-brace-format

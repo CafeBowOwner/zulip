@@ -357,7 +357,7 @@
   "Channels they should join": "招待ユーザーが登録するチャンネル",
   "Check all": "すべて選択",
   "Check your email (<b>{email}</b>) to confirm the new address.": "新しいメールアドレスを確認するために、メール（<b>{email}</b>）をチェックしてください。",
-  "Check your email ({email}) to confirm the new address.": "<z-icon-recent></z-highlight>新しいメールアドレスを認証するため、メール（{email}）を確認してください。",
+  "Check your email ({email}) to confirm the new address.": "新しいメールアドレスを認証するため、メール（{email}）を確認してください。",
   "Choose a name for the new channel.": "新しいチャンネルの名前を指定してください。",
   "Choose a name for the new user group.": "新しいユーザーグループの名前を指定してください。",
   "Choose content to delete": "削除するコンテンツを選択",

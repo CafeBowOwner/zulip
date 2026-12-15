@@ -28,9 +28,7 @@
     {{> creator-details-content .}}
 {{/if}}
 {{#unless (eq stream_id undefined)}}
-{{# tr}}
-    &nbsp;Channel ID: {stream_id}.
-{{/tr}}
+    &nbsp;{{#tr}}Channel ID: {stream_id}.{{/tr}}
 {{/unless}}
 {{#unless (eq group_id undefined)}}
     {{#if group}}{{#unless group.is_system_group}}&nbsp;{{/unless}}{{else}}&nbsp;{{/if}}{{#tr}}Group ID: {group_id}.{{/tr}}

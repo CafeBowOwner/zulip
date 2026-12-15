@@ -335,6 +335,7 @@
   "Change your password": "パスワードを変更",
   "Channel": "チャンネル",
   "Channel <z-link>#{stream_name}</z-link> created!": "チャンネル <z-link>#{stream_name}</z-link> を作成しました！",
+  "Channel ID: {stream_id}.": "チャンネルID: {stream_id}。",
   "Channel added!": "チャンネルを追加しました！",
   "Channel color": "チャンネルの色",
   "Channel created recently": "最近作成されたチャンネル",

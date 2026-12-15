@@ -1037,7 +1037,7 @@ msgstr "このサービス利用規約に同意する"
 
 #: templates/zerver/accounts_accept_terms.html
 msgid "Welcome to Zulip"
-msgstr ""
+msgstr "Zulipへようこそ"
 
 #: templates/zerver/accounts_accept_terms.html
 #: templates/zerver/create_user/accounts_home.html
@@ -1172,10 +1172,9 @@ msgid "Zulip account not found."
 msgstr "Zulipアカウントが存在しません。"
 
 #: templates/zerver/confirm_continue_registration.html
-#, fuzzy, python-format
-#| msgid "No entry found for domain {domain}."
+#, python-format
 msgid "No account found for %(email)s."
-msgstr "ドメイン「{domain}」の項目が見つかりませんでした"
+msgstr "%(email)s のアカウントが見つかりません。"
 
 #: templates/zerver/confirm_continue_registration.html
 msgid "Log in with another account"
@@ -1346,7 +1345,7 @@ msgstr "ログイン"
 
 #: templates/zerver/create_user/change_email_address_visibility_modal.html
 msgid "Configure email address privacy"
-msgstr ""
+msgstr "メールアドレスの公開範囲を設定"
 
 #: templates/zerver/create_user/change_email_address_visibility_modal.html
 msgid ""
@@ -1360,7 +1359,7 @@ msgstr ""
 msgid ""
 "Do you want to change the privacy setting for your email from the default "
 "configuration for this organization?"
-msgstr ""
+msgstr "メールアドレスの公開範囲を、この組織の標準設定から変更しますか？"
 
 #: templates/zerver/create_user/change_email_address_visibility_modal.html
 msgid "Who can access your email address"
@@ -1373,6 +1372,8 @@ msgid ""
 "configure-email-visibility\" target=\"_blank\" rel=\"noopener "
 "noreferrer\">after you join</a>."
 msgstr ""
+"この設定は<a href=\"%(root_domain_url)s/help/configure-email-visibility\" "
+"target=\"_blank\" rel=\"noopener noreferrer\">参加後にも変更</a>できます。"
 
 #: templates/zerver/create_user/new_user_email_address_visibility.html
 msgid ""
@@ -1384,12 +1385,12 @@ msgstr "このZulip組織の管理者は、このメールアドレスを表示�
 msgid ""
 "Administrators and moderators of this Zulip organization will be able to see "
 "this email address."
-msgstr ""
+msgstr "このメールアドレスは、このZulip組織の管理者とモデレーターに公開されます。"
 
 #: templates/zerver/create_user/new_user_email_address_visibility.html
 msgid ""
 "Nobody in this Zulip organization will be able to see this email address."
-msgstr ""
+msgstr "このZulip組織の誰もこのメールアドレスを見ることはできません。"
 
 #: templates/zerver/create_user/new_user_email_address_visibility.html
 msgid ""
@@ -1650,12 +1651,11 @@ msgid "Digest"
 msgstr "ダイジェスト"
 
 #: templates/zerver/emails/account_registered.html
-#, fuzzy, python-format
-#| msgid "You've joined the Zulip organization %(realm_name)s."
+#, python-format
 msgid ""
 "Congratulations, you have created a new Zulip organization: "
 "<b>%(realm_name)s</b>."
-msgstr "Zulip組織 %(realm_name)s に参加しました。"
+msgstr "新しいZulip組織 <b>%(realm_name)s</b> の作成が完了しました。おめでとうございます！"
 
 #: templates/zerver/emails/account_registered.html
 #: templates/zerver/emails/account_registered.txt
@@ -1663,10 +1663,9 @@ msgid "Welcome to Zulip!"
 msgstr "Zulipへようこそ！"
 
 #: templates/zerver/emails/account_registered.html
-#, fuzzy, python-format
-#| msgid "You've joined the Zulip organization %(realm_name)s."
+#, python-format
 msgid "You've joined the Zulip organization <b>%(realm_name)s</b>."
-msgstr "Zulip組織 %(realm_name)s に参加しました。"
+msgstr "Zulip組織 <b>%(realm_name)s</b> に参加しました。"
 
 #: templates/zerver/emails/account_registered.html
 #, python-format
@@ -1674,6 +1673,8 @@ msgid ""
 "You will use the following info to log into the Zulip web, <a "
 "href=\"%(apps_page_link)s\">mobile and desktop</a> apps:"
 msgstr ""
+"以下の情報を使って、Zulipのウェブアプリ、<a "
+"href=\"%(apps_page_link)s\">モバイルアプリ、デスクトップアプリ</a>にログインできます。"
 
 #: templates/zerver/emails/account_registered.html
 #: templates/zerver/emails/account_registered.txt
@@ -1687,7 +1688,7 @@ msgstr "組織のURL：%(organization_url)s"
 #: templates/zerver/emails/account_registered.txt
 #, python-format
 msgid "Your username: %(ldap_username)s"
-msgstr ""
+msgstr "ユーザー名：%(ldap_username)s"
 
 #: templates/zerver/emails/account_registered.html
 #: templates/zerver/emails/account_registered.txt
@@ -1698,11 +1699,11 @@ msgstr "LDAPアカウントを使用してログインしてください"
 #: templates/zerver/emails/account_registered.txt
 #, python-format
 msgid "Your account email: %(email)s"
-msgstr ""
+msgstr "アカウントのメールアドレス：%(email)s"
 
 #: templates/zerver/emails/account_registered.html
 msgid "Go to organization"
-msgstr ""
+msgstr "組織を開く"
 
 #: templates/zerver/emails/account_registered.html
 #, python-format
@@ -1710,6 +1711,8 @@ msgid ""
 "If you are new to Zulip, check out our <a "
 "href=\"%(getting_user_started_link)s\">getting started guide</a>!"
 msgstr ""
+"Zulipを初めてお使いの方は、<a "
+"href=\"%(getting_user_started_link)s\">スタートガイド</a>をご覧ください。"
 
 #: templates/zerver/emails/account_registered.html
 #, python-format
@@ -1718,6 +1721,8 @@ msgid ""
 "href=\"%(getting_organization_started_link)s\">moving your organization to "
 "Zulip</a>."
 msgstr ""
+"<a "
+"href=\"%(getting_organization_started_link)s\">組織でZulipを導入するためのガイド</a>もあります。"
 
 #: templates/zerver/emails/account_registered.html
 #, python-format
@@ -1725,6 +1730,7 @@ msgid ""
 "Questions? <a href=\"mailto:%(support_email)s\">Contact us</a> — we'd love "
 "to help!"
 msgstr ""
+"ご質問がありましたら、<a href=\"mailto:%(support_email)s\">お問い合わせください</a>。喜んでお手伝いします。"
 
 #: templates/zerver/emails/account_registered.subject.txt
 #, python-format
@@ -1740,7 +1746,7 @@ msgstr "Zulip上の%(realm_name)s：新しいアカウントの詳細"
 #, python-format
 msgid ""
 "Congratulations, you have created a new Zulip organization: %(realm_name)s."
-msgstr ""
+msgstr "新しいZulip組織 %(realm_name)s の作成が完了しました。おめでとうございます！"
 
 #: templates/zerver/emails/account_registered.txt
 #, python-format
@@ -1753,25 +1759,26 @@ msgid ""
 "You will use the following info to log into the Zulip web, mobile and "
 "desktop apps (%(apps_page_link)s):"
 msgstr ""
+"以下の情報を使って、Zulipのウェブアプリ、モバイルアプリ、デスクトップアプリ（%(apps_page_link)s）にログインできます。"
 
 #: templates/zerver/emails/account_registered.txt
 #, python-format
 msgid ""
 "If you are new to Zulip, check out our getting started guide "
 "(%(getting_user_started_link)s)!"
-msgstr ""
+msgstr "Zulipを初めてお使いの方は、スタートガイド（%(getting_user_started_link)s）をご覧ください。"
 
 #: templates/zerver/emails/account_registered.txt
 #, python-format
 msgid ""
 "We also have a guide for moving your organization to Zulip "
 "(%(getting_organization_started_link)s)."
-msgstr ""
+msgstr "組織でZulipを導入するためのガイド（%(getting_organization_started_link)s）もあります。"
 
 #: templates/zerver/emails/account_registered.txt
 #, python-format
 msgid "Questions? Contact us at %(support_email)s — we'd love to help!"
-msgstr ""
+msgstr "ご質問がありましたら、%(support_email)s までお問い合わせください。喜んでお手伝いします。"
 
 #: templates/zerver/emails/account_registered.txt
 #: templates/zerver/emails/confirm_registration.txt
@@ -1783,7 +1790,7 @@ msgstr ""
 msgid ""
 "If you have any questions, please contact this Zulip server's administrators "
 "at %(support_email)s."
-msgstr ""
+msgstr "ご質問がありましたら、このZulipサーバーの管理者（%(support_email)s）までお問い合わせください。"
 
 #: templates/zerver/emails/confirm_demo_organization_email.html
 #: templates/zerver/emails/confirm_demo_organization_email.txt
@@ -1854,13 +1861,13 @@ msgstr ""
 #: templates/zerver/emails/confirm_registration.html
 #: templates/zerver/emails/confirm_registration.txt
 msgid "You have requested a new Zulip organization:"
-msgstr ""
+msgstr "以下の内容で新しいZulip組織の作成をリクエストしました。"
 
 #: templates/zerver/emails/confirm_registration.html
 #: templates/zerver/emails/confirm_registration.txt
 #, python-format
 msgid "Organization type: %(organization_type)s"
-msgstr ""
+msgstr "組織の種類：%(organization_type)s"
 
 #: templates/zerver/emails/confirm_registration.html
 #: templates/zerver/emails/confirm_registration.txt
@@ -1872,7 +1879,7 @@ msgstr "あなたは最近Zulipに登録しました。ようこそ！"
 msgid ""
 "Click the button below to create the organization and register your account. "
 "You'll be able to update the information above if you like."
-msgstr ""
+msgstr "下のボタンをクリックして組織を作成し、アカウントを登録してください。上記の情報は必要に応じて変更できます。"
 
 #: templates/zerver/emails/confirm_registration.html
 msgid "Click the button below to complete registration."
@@ -1905,7 +1912,7 @@ msgstr "以下のリンクをクリックして登録を完了させてくださ
 msgid ""
 "Do you have questions or feedback to share? Contact us at %(support_email)s "
 "— we'd love to help!"
-msgstr ""
+msgstr "ご質問やご意見がありましたら、%(support_email)s までお問い合わせください。喜んでお手伝いします。"
 
 #: templates/zerver/emails/custom_email_base.pre.html
 #: templates/zerver/emails/custom_email_base.pre.manage_preferences_block.txt
@@ -1972,36 +1979,25 @@ msgstr ""
 
 #: templates/zerver/emails/digest.html
 #: templates/zerver/emails/missed_message.html
-#, fuzzy, python-format
-#| msgid ""
-#| "This email does not include message content because your organization has "
-#| "disabled <a class=\"content_disabled_help_link\" "
-#| "href=\"%(help_url)s\">message content appearing in email notifications</"
-#| "a>."
+#, python-format
 msgid ""
 "This email does not include message content because your organization <a "
 "class=\"content_disabled_help_link\" href=\"%(help_url)s\">hides message "
 "content</a> in email notifications."
 msgstr ""
-"組織で<a class=\"content_disabled_help_link\" href=\"%(help_url)s\">メール通"
-"知にメッセージ内容を表示</a>しないように設定されているため、このメールにメッ"
-"セージの内容は含まれていません。"
+"組織がメール通知で<a class=\"content_disabled_help_link\" "
+"href=\"%(help_url)s\">メッセージ内容を非表示</a>に設定しているため、このメールにメッセージ内容は含まれていません。"
 
 #: templates/zerver/emails/digest.html
 #: templates/zerver/emails/missed_message.html
-#, fuzzy, python-format
-#| msgid ""
-#| "This email does not include message content because you have disabled <a "
-#| "class=\"content_disabled_help_link\" href=\"%(alert_notif_url)s\">message "
-#| "content appearing in email notifications</a>."
+#, python-format
 msgid ""
 "This email does not include message content because you have chosen to <a "
 "class=\"content_disabled_help_link\" href=\"%(help_url)s\">hide message "
 "content</a> in email notifications."
 msgstr ""
-"あなたが<a class=\"content_disabled_help_link\" href=\"%(alert_notif_url)s\">"
-"メール通知にメッセージ内容を表示</a>しないように設定しているため、このメール"
-"にメッセージの内容は含まれていません。"
+"メール通知で<a class=\"content_disabled_help_link\" "
+"href=\"%(help_url)s\">メッセージ内容を非表示</a>に設定しているため、このメールにメッセージ内容は含まれていません。"
 
 #: templates/zerver/emails/digest.html
 #, fuzzy, python-format
@@ -2037,38 +2033,23 @@ msgstr ""
 
 #: templates/zerver/emails/digest.txt
 #: templates/zerver/emails/missed_message.txt
-#, fuzzy, python-format
-#| msgid ""
-#| "\n"
-#| "This email does not include message content because your organization has "
-#| "disabled message content appearing in email notifications.\n"
-#| "See %(hide_content_url)s for more details.\n"
+#, python-format
 msgid ""
 "This email does not include message content because your organization hides "
 "message content in email notifications. See %(hide_content_url)s for more "
 "details."
 msgstr ""
-"\n"
-"組織でメール通知にメッセージ内容を表示しないように設定されているため、この"
-"メールにメッセージの内容は含まれていません。\n"
-"%(hide_content_url)s で詳細を確認してください。\n"
+"組織がメール通知でメッセージ内容を非表示に設定しているため、このメールにメッセージ内容は含まれていません。詳しくは "
+"%(hide_content_url)s をご覧ください。"
 
 #: templates/zerver/emails/digest.txt
 #: templates/zerver/emails/missed_message.txt
-#, fuzzy, python-format
-#| msgid ""
-#| "\n"
-#| "This email does not include message content because you have disabled "
-#| "message content appearing in email notifications.\n"
-#| "See %(alert_notif_url)s for more details.\n"
+#, python-format
 msgid ""
 "This email does not include message content because you have chosen to hide "
 "message content in email notifications. See %(help_url)s for more details."
 msgstr ""
-"\n"
-"あなたがメール通知にメッセージ内容を表示しないように設定されているため、この"
-"メールにメッセージの内容は含まれていません。\n"
-"%(alert_notif_url)s で詳細を確認してください。\n"
+"メール通知でメッセージ内容を非表示に設定しているため、このメールにメッセージ内容は含まれていません。詳しくは %(help_url)s をご覧ください。"
 
 #: templates/zerver/emails/digest.txt
 #, fuzzy, python-format
@@ -2174,8 +2155,8 @@ msgid ""
 "%(referrer_name)s wants you to join them on Zulip &mdash; the team "
 "communication tool designed for productivity."
 msgstr ""
-"%(referrer_name)sがあなたがZulip に参加することを望んでいます\n"
-"Zulip &mdash; 生産性のために設計されたチームコミュニケーションツール"
+"%(referrer_name)s "
+"さんがあなたをZulipに招待しています。Zulipは、生産性を高めるために設計されたチームコミュニケーションツールです。"
 
 #: templates/zerver/emails/invitation.html
 #: templates/zerver/emails/invitation_reminder.html
@@ -2185,7 +2166,7 @@ msgstr "始めるには以下のボタンをクリックしてください"
 #: templates/zerver/emails/invitation.subject.txt
 #, python-format
 msgid "%(referrer_full_name)s has invited you to join %(referrer_realm_name)s"
-msgstr ""
+msgstr "%(referrer_full_name)s さんから %(referrer_realm_name)s への招待が届きました"
 
 #: templates/zerver/emails/invitation.txt
 #, python-format
@@ -2193,9 +2174,8 @@ msgid ""
 "%(referrer_full_name)s (%(referrer_email)s) wants you to join them on Zulip "
 "-- the team communication tool designed for productivity."
 msgstr ""
-"%(referrer_full_name)s (%(referrer_email)s)があなたがZulipに参加することを望"
-"んでいます\n"
-"Zulip -- 生産性のために設計されたチームコミュニケーションツール"
+"%(referrer_full_name)s "
+"さん（%(referrer_email)s）があなたをZulipに招待しています。Zulipは、生産性を高めるために設計されたチームコミュニケーションツールです。"
 
 #: templates/zerver/emails/invitation.txt
 #: templates/zerver/emails/invitation_reminder.txt
@@ -2213,14 +2193,13 @@ msgid ""
 "This is a friendly reminder that %(referrer_name)s wants you to join them on "
 "Zulip &mdash; the team communication tool designed for productivity."
 msgstr ""
-"これはリマインダーです。%(referrer_name)sがあなたがZulip に参加することを望ん"
-"でいます\n"
-"Zulip &mdash; 生産性のために設計されたチームコミュニケーションツール"
+"%(referrer_name)s "
+"さんからのZulipへの招待を、再度お知らせします。Zulipは、生産性を高めるために設計されたチームコミュニケーションツールです。"
 
 #: templates/zerver/emails/invitation_reminder.html
 #: templates/zerver/emails/invitation_reminder.txt
 msgid "This is the last reminder you'll receive for this invitation."
-msgstr "これは最後の招待を受けるリマインダーです。"
+msgstr "この招待についてのお知らせは、今回が最後です。"
 
 #: templates/zerver/emails/invitation_reminder.html
 #: templates/zerver/emails/invitation_reminder.txt
@@ -2235,7 +2214,7 @@ msgstr ""
 #: templates/zerver/emails/invitation_reminder.subject.txt
 #, python-format
 msgid "Reminder: Join %(referrer_name)s at %(referrer_realm_name)s"
-msgstr "リマインダー：%(referrer_realm_name)sから%(referrer_name)sに参加する"
+msgstr "再度のご案内：%(referrer_realm_name)s で %(referrer_name)s さんとつながりましょう"
 
 #: templates/zerver/emails/invitation_reminder.txt
 #, python-format
@@ -2244,9 +2223,8 @@ msgid ""
 "wants you to join them on Zulip -- the team communication tool designed for "
 "productivity."
 msgstr ""
-"これはリマインダーです。%(referrer_name)s (%(referrer_email)s)があなたが"
-"Zulip に参加することを望んでいます\n"
-"Zulip -- 生産性のために設計されたチームコミュニケーションツール"
+"%(referrer_name)s "
+"さん（%(referrer_email)s）からのZulipへの招待を、再度お知らせします。Zulipは、生産性を高めるために設計されたチームコミュニケーションツールです。"
 
 #: templates/zerver/emails/macros.html
 #, python-format
@@ -2254,25 +2232,27 @@ msgid ""
 "If you have any questions, please contact this Zulip server's administrators "
 "at <a href=\"mailto:%(email)s\">%(email)s</a>."
 msgstr ""
+"ご質問がありましたら、このZulipサーバーの管理者（<a "
+"href=\"mailto:%(email)s\">%(email)s</a>）までお問い合わせください。"
 
 #: templates/zerver/emails/macros.html
 #, python-format
 msgid ""
 "Do you have questions or feedback to share? <a href=\"mailto:"
 "%(email)s\">Contact us</a> — we'd love to help!"
-msgstr ""
+msgstr "ご質問やご意見がありましたら、<a href=\"mailto:%(email)s\">お問い合わせください</a>。喜んでお手伝いします。"
 
 #: templates/zerver/emails/missed_message.html
 #: templates/zerver/emails/missed_message.txt
 msgid "You are receiving this because you were personally mentioned."
-msgstr ""
+msgstr "あなた宛てのメンションがあったため、このメールをお送りしています。"
 
 #: templates/zerver/emails/missed_message.html
 #: templates/zerver/emails/missed_message.txt
 #, python-format
 msgid ""
 "You are receiving this because @%(mentioned_user_group_name)s was mentioned."
-msgstr ""
+msgstr "@%(mentioned_user_group_name)s へのメンションがあったため、このメールをお送りしています。"
 
 #: templates/zerver/emails/missed_message.html
 #: templates/zerver/emails/missed_message.txt
@@ -2281,27 +2261,28 @@ msgid ""
 "You are receiving this because all topic participants were mentioned in "
 "#%(channel_name)s > %(topic_name)s."
 msgstr ""
+"#%(channel_name)s > %(topic_name)s でトピックの参加者全員へのメンションがあったため、このメールをお送りしています。"
 
 #: templates/zerver/emails/missed_message.html
 #: templates/zerver/emails/missed_message.txt
 msgid ""
 "You are receiving this because you have wildcard mention notifications "
 "enabled for topics you follow."
-msgstr ""
+msgstr "フォロー中のトピックで全員宛てメンションの通知を有効にしているため、このメールをお送りしています。"
 
 #: templates/zerver/emails/missed_message.html
 #: templates/zerver/emails/missed_message.txt
 #, python-format
 msgid ""
 "You are receiving this because everyone was mentioned in #%(channel_name)s."
-msgstr ""
+msgstr "#%(channel_name)s で全員宛てのメンションがあったため、このメールをお送りしています。"
 
 #: templates/zerver/emails/missed_message.html
 #: templates/zerver/emails/missed_message.txt
 msgid ""
 "You are receiving this because you have email notifications enabled for "
 "topics you follow."
-msgstr ""
+msgstr "フォロー中のトピックのメール通知を有効にしているため、このメールをお送りしています。"
 
 #: templates/zerver/emails/missed_message.html
 #: templates/zerver/emails/missed_message.txt
@@ -2309,7 +2290,7 @@ msgstr ""
 msgid ""
 "You are receiving this because you have email notifications enabled for "
 "#%(channel_name)s."
-msgstr ""
+msgstr "#%(channel_name)s のメール通知を有効にしているため、このメールをお送りしています。"
 
 #: templates/zerver/emails/missed_message.html
 #, python-format
@@ -2318,6 +2299,8 @@ msgid ""
 "%(realm_name)s Zulip</a>, or <a href=\"%(notif_url)s\">manage email "
 "preferences</a>."
 msgstr ""
+"このメールに直接返信するか、<a href=\"%(narrow_url)s\">%(realm_name)s のZulipで表示</a>できます。<a"
+" href=\"%(notif_url)s\">メール通知の設定を変更</a>することもできます。"
 
 #: templates/zerver/emails/missed_message.html
 #, python-format
@@ -2325,6 +2308,8 @@ msgid ""
 "<a href=\"%(narrow_url)s\">View or reply in %(realm_name)s Zulip</a>, or <a "
 "href=\"%(notif_url)s\">manage email preferences</a>."
 msgstr ""
+"<a href=\"%(narrow_url)s\">%(realm_name)s のZulipで表示・返信</a>するか、<a "
+"href=\"%(notif_url)s\">メール通知の設定を変更</a>できます。"
 
 #: templates/zerver/emails/missed_message.html
 #, python-format
@@ -2332,6 +2317,8 @@ msgid ""
 "<a href=\"%(narrow_url)s\">Reply in %(realm_name)s Zulip</a>, or <a "
 "href=\"%(notif_url)s\">manage email preferences</a>."
 msgstr ""
+"<a href=\"%(narrow_url)s\">%(realm_name)s のZulipで返信</a>するか、<a "
+"href=\"%(notif_url)s\">メール通知の設定を変更</a>できます。"
 
 #: templates/zerver/emails/missed_message.html
 #, python-format
@@ -2345,17 +2332,17 @@ msgstr ""
 #: templates/zerver/emails/missed_message.subject.txt
 #, python-format
 msgid "Group DMs with %(direct_message_group_display_name)s"
-msgstr ""
+msgstr "%(direct_message_group_display_name)s とのグループDM"
 
 #: templates/zerver/emails/missed_message.subject.txt
 #, python-format
 msgid "DMs with %(sender_str)s"
-msgstr ""
+msgstr "%(sender_str)s とのDM"
 
 #: templates/zerver/emails/missed_message.subject.txt
 #, python-format
 msgid "[resolved] #%(channel_name)s > %(topic_name)s"
-msgstr ""
+msgstr "［解決済み］#%(channel_name)s > %(topic_name)s"
 
 #: templates/zerver/emails/missed_message.subject.txt
 msgid "New messages"
@@ -2364,17 +2351,17 @@ msgstr "新しいメッセージ"
 #: templates/zerver/emails/missed_message.txt
 #, python-format
 msgid "Reply to this email directly, or view it in %(realm_name)s Zulip:"
-msgstr ""
+msgstr "このメールに直接返信するか、%(realm_name)s のZulipで表示できます："
 
 #: templates/zerver/emails/missed_message.txt
 #, python-format
 msgid "View or reply in %(realm_name)s Zulip:"
-msgstr ""
+msgstr "%(realm_name)s のZulipで表示・返信："
 
 #: templates/zerver/emails/missed_message.txt
 #, python-format
 msgid "Reply in %(realm_name)s Zulip:"
-msgstr ""
+msgstr "%(realm_name)s のZulipで返信："
 
 #: templates/zerver/emails/missed_message.txt
 msgid ""
@@ -2757,6 +2744,8 @@ msgid ""
 "Somebody (possibly you) requested a new password for the Zulip account "
 "%(email)s on %(realm_url)s."
 msgstr ""
+"%(realm_url)s のZulipアカウント %(email)s "
+"に対して、新しいパスワードのリクエストがありました（ご自身による操作の可能性もあります）。"
 
 #: templates/zerver/emails/password_reset.html
 msgid "Click the button below to reset your password."
@@ -2792,7 +2781,7 @@ msgstr "あなたは以下の組織（たち）で有効なアカウントを持
 msgid ""
 "You can try logging in or resetting your password in the organization(s) "
 "above."
-msgstr "以下の組織（たち）にログインするかパスワードをリセットすることができます。"
+msgstr "上記の組織でログインまたはパスワードのリセットをお試しください。"
 
 #: templates/zerver/emails/password_reset.html
 #: templates/zerver/emails/password_reset.txt
@@ -2807,7 +2796,7 @@ msgstr "%(realm_name)s でのパスワードリセットリクエスト"
 
 #: templates/zerver/emails/password_reset.txt
 msgid "Click the link below to reset your password."
-msgstr "以下のボタンをクリックしてパスワードをリセットしてください。"
+msgstr "以下のリンクをクリックしてパスワードをリセットしてください。"
 
 #: templates/zerver/emails/password_reset.txt
 #, python-format
@@ -2815,6 +2804,8 @@ msgid ""
 "You previously had an account on %(realm_url)s, but it has been deactivated. "
 "You can contact an organization administrator to reactivate your account."
 msgstr ""
+"以前 %(realm_url)s "
+"にアカウントがありましたが、現在は無効化されています。アカウントの再有効化については、組織の管理者にお問い合わせください。"
 
 #: templates/zerver/emails/realm_auto_downgraded.html
 #, python-format
@@ -4522,8 +4513,6 @@ msgid "This endpoint does not accept bot requests."
 msgstr "このエンドポイントはボットからのリクエストを受け付けません。"
 
 #: zerver/decorator.py
-#, fuzzy
-#| msgid "Must be an server administrator"
 msgid "Must be a server administrator"
 msgstr "サーバー管理者である必要があります"
 
@@ -4545,7 +4534,7 @@ msgstr "Webhookボットはwebhookだけにアクセスできます"
 
 #: zerver/forms.py
 msgid "Incorrect email or password."
-msgstr ""
+msgstr "メールアドレスまたはパスワードが正しくありません。"
 
 #: zerver/forms.py
 #, python-brace-format
@@ -4574,11 +4563,11 @@ msgstr "サブドメインには小文字と数字と '-' だけが使えます�
 
 #: zerver/forms.py
 msgid "Subdomain is already in use. Please choose a different one."
-msgstr ""
+msgstr "このサブドメインはすでに使用されています。別のものを選んでください。"
 
 #: zerver/forms.py
 msgid "Subdomain reserved. Please choose a different one."
-msgstr ""
+msgstr "このサブドメインは予約されています。別のものを選んでください。"
 
 #: zerver/forms.py zerver/lib/email_validation.py zilencer/views.py
 msgid "Please use your real email address."
@@ -4597,7 +4586,7 @@ msgstr "組織の管理者から {email} を招待してもらうようにして
 
 #: zerver/forms.py
 msgid "Can't join the organization: password authentication is not enabled."
-msgstr ""
+msgstr "パスワード認証が有効になっていないため、この組織に参加できません。"
 
 #: zerver/forms.py
 #, python-brace-format
@@ -4634,13 +4623,13 @@ msgstr "新しいパスワードの確認"
 msgid ""
 "You're making too many attempts to sign in. Try again in "
 "{retry_after_string} or contact your organization administrator for help."
-msgstr ""
+msgstr "ログインの試行回数が多すぎます。{retry_after_string}後にもう一度お試しいただくか、組織の管理者にお問い合わせください。"
 
 #: zerver/forms.py
 msgid ""
 "Your password has been disabled because it is too weak. Reset your password "
 "to create a new one."
-msgstr ""
+msgstr "パスワードが弱すぎるため、無効化されました。パスワードをリセットして、新しいものを作成してください。"
 
 #: zerver/forms.py
 msgid "Token"
@@ -4648,7 +4637,7 @@ msgstr "トークン"
 
 #: zerver/forms.py
 msgid "Tip: You can enter multiple email addresses with commas between them."
-msgstr ""
+msgstr "ヒント：メールアドレスはカンマで区切って複数入力できます。"
 
 #: zerver/forms.py
 msgid "Please enter at most 10 emails."
@@ -4855,7 +4844,7 @@ msgstr "Zulipを開いてネタバレを表示する"
 #: zerver/lib/email_notifications.py
 #, python-brace-format
 msgid "{service_name} notifications"
-msgstr ""
+msgstr "{service_name} の通知"
 
 #: zerver/lib/email_validation.py
 msgid "Invalid address."
@@ -4946,27 +4935,27 @@ msgstr "ログインしていません: API 認証かユーザーログインが
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "Channel '{channel_name}' already exists"
-msgstr ""
+msgstr "チャンネル「{channel_name}」はすでに存在します"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "Channel '{stream}' does not exist"
-msgstr ""
+msgstr "チャンネル「{stream}」は存在しません"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "Channel with ID '{stream_id}' does not exist"
-msgstr ""
+msgstr "IDが「{stream_id}」のチャンネルは存在しません"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "Unsupported parameter combination: {parameters}"
-msgstr ""
+msgstr "サポートされていないパラメータの組み合わせです：{parameters}"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "{required_parameter} is required when {set_parameter} is set."
-msgstr ""
+msgstr "{set_parameter} を設定する場合、{required_parameter} が必要です。"
 
 #: zerver/lib/exceptions.py
 msgid "organization owner"
@@ -4991,6 +4980,8 @@ msgid ""
 "API usage exceeded rate limit; see https://zulip.com/api/http-headers#rate-"
 "limiting-response-headers"
 msgstr ""
+"APIの利用がレート制限を超えました。https://zulip.com/api/http-headers#rate-limiting-"
+"response-headers をご覧ください。"
 
 #: zerver/lib/exceptions.py zerver/lib/typed_endpoint.py
 #: zerver/lib/validator.py
@@ -5006,10 +4997,8 @@ msgid "Must be an organization owner"
 msgstr "組織オーナーである必要があります"
 
 #: zerver/lib/exceptions.py
-#, fuzzy
-#| msgid "Must be an organization owner"
 msgid "Must be a bot user"
-msgstr "組織オーナーである必要があります"
+msgstr "ボットユーザーである必要があります"
 
 #: zerver/lib/exceptions.py
 msgid "Your username or password is incorrect"
@@ -5055,7 +5044,7 @@ msgstr ""
 
 #: zerver/lib/exceptions.py
 msgid "User not authenticated"
-msgstr ""
+msgstr "ユーザーが認証されていません"
 
 #: zerver/lib/exceptions.py zerver/views/auth.py
 msgid "Invalid subdomain"
@@ -5063,19 +5052,19 @@ msgstr "不正なサブドメイン"
 
 #: zerver/lib/exceptions.py
 msgid "You do not have permission to initiate direct message conversations."
-msgstr ""
+msgstr "ダイレクトメッセージでの会話を開始する権限がありません。"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid ""
 "Sending messages to the {empty_topic_display_name} is not allowed in this "
 "channel."
-msgstr ""
+msgstr "このチャンネルでは {empty_topic_display_name} へのメッセージ送信は許可されていません。"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "Only the {empty_topic_display_name} topic is allowed in this channel."
-msgstr ""
+msgstr "このチャンネルでは {empty_topic_display_name} トピックのみ使用できます。"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
@@ -5083,6 +5072,8 @@ msgid ""
 "To enable this configuration, all messages in this channel must be in the "
 "{empty_topic_display_name} topic. Consider renaming or deleting other topics."
 msgstr ""
+"この設定を有効にするには、このチャンネルのすべてのメッセージが {empty_topic_display_name} "
+"トピックにある必要があります。他のトピックの名前変更や削除を検討してください。"
 
 #: zerver/lib/exceptions.py
 msgid "Direct messages are disabled in this organization."
@@ -5102,6 +5093,8 @@ msgid ""
 "You only have permission to move the {total_messages_allowed_to_move}/"
 "{total_messages_in_topic} most recent messages in this topic."
 msgstr ""
+"このトピックの全 {total_messages_in_topic} 件のメッセージのうち、最新の "
+"{total_messages_allowed_to_move} 件のみ移動できます。"
 
 #: zerver/lib/exceptions.py
 msgid "Reaction already exists."
@@ -5124,42 +5117,42 @@ msgstr ""
 #: zerver/lib/exceptions.py
 msgid ""
 "You do not have permission to use channel wildcard mentions in this channel."
-msgstr ""
+msgstr "このチャンネルでチャンネル全員宛てメンションを使う権限がありません。"
 
 #: zerver/lib/exceptions.py
 msgid ""
 "You do not have permission to use topic wildcard mentions in this topic."
-msgstr ""
+msgstr "このトピックでトピック参加者全員宛てメンションを使う権限がありません。"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "'{field_name}' value does not match the expected value."
-msgstr ""
+msgstr "「{field_name}」の値が期待される値と一致しません。"
 
 #: zerver/lib/exceptions.py
 #, python-brace-format
 msgid "'{setting_name}' must be a system user group."
-msgstr ""
+msgstr "「{setting_name}」はシステムユーザーグループである必要があります。"
 
 #: zerver/lib/exceptions.py
 msgid "Cannot deactivate user group in use."
-msgstr ""
+msgstr "使用中のユーザーグループは無効化できません。"
 
 #: zerver/lib/exceptions.py
 msgid "You do not have permission to administer this channel."
-msgstr ""
+msgstr "このチャンネルを管理する権限がありません。"
 
 #: zerver/lib/exceptions.py
 msgid "You do not have permission to change default channels."
-msgstr ""
+msgstr "デフォルトチャンネルを変更する権限がありません。"
 
 #: zerver/lib/exceptions.py
 msgid "Email is already in use."
-msgstr ""
+msgstr "このメールアドレスはすでに使用されています。"
 
 #: zerver/lib/exceptions.py
 msgid "Scheduled delivery time must be in the future."
-msgstr ""
+msgstr "配信予定時刻は未来の時刻にしてください。"
 
 #: zerver/lib/exceptions.py
 msgid "Invalid bouncer_public_key"
@@ -5167,7 +5160,7 @@ msgstr ""
 
 #: zerver/lib/exceptions.py
 msgid "Request expired"
-msgstr ""
+msgstr "リクエストの有効期限が切れています"
 
 #: zerver/lib/exceptions.py
 msgid "Invalid encrypted_push_registration"
@@ -5312,7 +5305,7 @@ msgstr "メッセージにNULL文字を含んではいけません"
 #: zerver/lib/message.py
 #, python-brace-format
 msgid "You are not allowed to mention user group '{user_group_name}'."
-msgstr ""
+msgstr "ユーザーグループ「{user_group_name}」にメンションする権限がありません。"
 
 #: zerver/lib/message.py
 #, python-brace-format
@@ -5866,7 +5859,7 @@ msgstr "不正なAPIキー"
 #, python-brace-format
 msgid "{secs}{nbsp}second"
 msgid_plural "{secs}{nbsp}seconds"
-msgstr[0] ""
+msgstr[0] "{secs}{nbsp}秒"
 
 #: zerver/lib/recipient_parsing.py
 msgid "Invalid data type for channel ID"
@@ -6303,10 +6296,8 @@ msgid "Name too long!"
 msgstr "名前が長すぎます！"
 
 #: zerver/lib/users.py
-#, fuzzy
-#| msgid "Message must not be empty"
 msgid "Name must not be empty!"
-msgstr "メッセージを入力する必要があります"
+msgstr "名前を入力してください。"
 
 #: zerver/lib/users.py
 msgid "Invalid characters in name!"
@@ -6318,11 +6309,11 @@ msgstr "不正なフォーマット"
 
 #: zerver/lib/users.py
 msgid "Unique names required in this organization."
-msgstr ""
+msgstr "この組織では重複しない名前を使う必要があります。"
 
 #: zerver/lib/users.py
 msgid "Name is already in use."
-msgstr ""
+msgstr "この名前はすでに使用されています。"
 
 #: zerver/lib/users.py zerver/views/users.py
 msgid "Bad name or username"
@@ -6362,7 +6353,7 @@ msgstr "不正なインターフェース種別"
 #: zerver/lib/users.py
 #, python-brace-format
 msgid "Invalid user ID: {user_id}"
-msgstr ""
+msgstr "無効なユーザーIDです：{user_id}"
 
 #: zerver/lib/users.py
 msgid "No such bot"
@@ -6387,10 +6378,9 @@ msgid "{var_name} has incorrect length {length}; should be {target_length}"
 msgstr "{var_name}は不正な長さ {length}です。{target_length}である必要があります"
 
 #: zerver/lib/validator.py
-#, fuzzy, python-brace-format
-#| msgid "{var_name} is not a string"
+#, python-brace-format
 msgid "{var_name} is not an ISO 8601 datetime string"
-msgstr "{var_name}が文字列でありません"
+msgstr "{var_name} はISO 8601形式の日時文字列ではありません"
 
 #: zerver/lib/validator.py
 #, python-brace-format
@@ -6405,7 +6395,7 @@ msgstr "{var_name}にはキー {key_name} がありません"
 #: zerver/lib/validator.py
 #, python-brace-format
 msgid "Unexpected arguments: {keys}"
-msgstr ""
+msgstr "想定外の引数です：{keys}"
 
 #: zerver/lib/validator.py zerver/views/realm.py
 #, python-brace-format
@@ -6434,7 +6424,7 @@ msgstr "{item}は空白であることはできません"
 
 #: zerver/lib/validator.py
 msgid "Field must not have duplicate choices."
-msgstr ""
+msgstr "フィールドの選択肢を重複させることはできません。"
 
 #: zerver/lib/validator.py
 #, python-brace-format
@@ -6954,23 +6944,21 @@ msgid "No such invitation"
 msgstr "そのような招待がありません"
 
 #: zerver/views/invite.py
-#, fuzzy
-#| msgid "Confirmation link expired or deactivated"
 msgid "Invitation already used or deactivated."
-msgstr "確認リンクの期限が切れているか、無効化されています"
+msgstr "この招待はすでに使用されたか、無効化されています。"
 
 #: zerver/views/invite.py
 msgid "Invitation has already been revoked"
-msgstr ""
+msgstr "この招待はすでに取り消されています"
 
 #: zerver/views/invite.py
 #, python-brace-format
 msgid "Invalid channel ID {channel_id}. No invites were sent."
-msgstr ""
+msgstr "無効なチャンネルID {channel_id} です。招待は送信されませんでした。"
 
 #: zerver/views/invite.py
 msgid "You do not have permission to subscribe other users to channels."
-msgstr ""
+msgstr "他のユーザーをチャンネルのフォロワーに追加する権限がありません。"
 
 #: zerver/views/invite.py
 msgid "You must specify at least one email address."
@@ -7219,7 +7207,7 @@ msgstr ""
 #: zerver/views/realm_logo.py zerver/views/user_settings.py
 #, python-brace-format
 msgid "Uploaded file is larger than the allowed limit of {max_size} MiB"
-msgstr ""
+msgstr "アップロードしたファイルは上限の {max_size} MiB を超えています"
 
 #: zerver/views/realm_export.py
 #, fuzzy
@@ -7287,58 +7275,55 @@ msgstr "不正なプレイグラウンド"
 msgid ""
 "This organization URL is no longer available. Please start over and choose a "
 "different URL."
-msgstr ""
+msgstr "この組織URLは使用できなくなりました。最初からやり直して別のURLを選んでください。"
 
 #: zerver/views/registration.py
 msgid "Unable to cancel import once it has started."
-msgstr ""
+msgstr "インポートの開始後はキャンセルできません。"
 
 #: zerver/views/registration.py
 msgid "Unauthenticated"
-msgstr ""
+msgstr "認証されていません"
 
 #: zerver/views/registration.py
 msgid ""
 "Converting Slack data… This may take a while. If you close this tab, you can "
 "return here from the “Complete registration” link in your email."
 msgstr ""
+"Slackのデータを変換しています… しばらく時間がかかる場合があります。このタブを閉じた場合は、メール内の「登録を完了」リンクからこの画面に戻れます。"
 
 #: zerver/views/registration.py
-#, fuzzy
-#| msgid "Direct messages"
 msgid "Importing messages…"
-msgstr "ダイレクトメッセージ"
+msgstr "メッセージをインポートしています…"
 
 #: zerver/views/registration.py
 msgid "Importing attachment data…"
-msgstr ""
+msgstr "添付ファイルのデータをインポートしています…"
 
 #: zerver/views/registration.py
 msgid "Importing converted Slack data…"
-msgstr ""
+msgstr "変換済みのSlackデータをインポートしています…"
 
 #: zerver/views/registration.py
 msgid "Finalizing import…"
-msgstr ""
+msgstr "インポートを完了しています…"
 
 #: zerver/views/registration.py
 msgid ""
 "This organization URL is no longer available. Please choose a different URL."
-msgstr ""
+msgstr "この組織URLは使用できなくなりました。別のURLを選んでください。"
 
 #: zerver/views/registration.py
 msgid "Done!"
-msgstr ""
+msgstr "完了！"
 
 #: zerver/views/registration.py
 msgid "No users matching provided email."
-msgstr ""
+msgstr "指定されたメールアドレスに一致するユーザーがいません。"
 
 #: zerver/views/registration.py
-#, fuzzy
-#| msgid "Your full name"
 msgid "Your name"
-msgstr "フルネーム"
+msgstr "名前"
 
 #: zerver/views/scheduled_messages.py
 msgid "Recipient required when updating type of scheduled message."
@@ -7596,20 +7581,20 @@ msgstr "不正なdefault_language"
 #: zerver/views/user_settings.py
 #, python-brace-format
 msgid "Invalid notification sound '{notification_sound}'"
-msgstr ""
+msgstr "無効な通知音です：「{notification_sound}」"
 
 #: zerver/views/user_settings.py
 #, python-brace-format
 msgid "Invalid email batching period: {seconds} seconds"
-msgstr ""
+msgstr "無効なメール通知のまとめ間隔です：{seconds} 秒"
 
 #: zerver/views/user_settings.py
 msgid "Either user_ids or group_ids must be provided."
-msgstr ""
+msgstr "user_ids または group_ids を指定してください。"
 
 #: zerver/views/user_settings.py
 msgid "Cannot change this setting for other users."
-msgstr ""
+msgstr "他のユーザーのこの設定を変更することはできません。"
 
 #: zerver/views/user_settings.py
 msgid "Your Zulip password is managed in LDAP"
@@ -7620,10 +7605,9 @@ msgid "Wrong password!"
 msgstr "パスワードが間違っています！"
 
 #: zerver/views/user_settings.py
-#, fuzzy, python-brace-format
-#| msgid "You can try again in %(retry_after)s seconds."
+#, python-brace-format
 msgid "You're making too many attempts! Try again in {retry_after_string}."
-msgstr "%(retry_after)s 秒後に再試行できます。"
+msgstr "試行回数が多すぎます。{retry_after_string}後にもう一度お試しください。"
 
 #: zerver/views/user_settings.py
 msgid "New password is too weak!"

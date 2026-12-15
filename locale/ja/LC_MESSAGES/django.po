@@ -6461,6 +6461,14 @@ msgstr ""
 msgid "{var_name} is missing"
 msgstr "{var_name}が見つかりません"
 
+#: zerver/lib/web_push_subscription.py
+msgid "Invalid web push endpoint."
+msgstr "Webプッシュ通知のエンドポイントが無効です。"
+
+#: zerver/lib/web_push_subscription.py
+msgid "Invalid web push encryption key."
+msgstr "Webプッシュ通知の暗号化キーが無効です。"
+
 #: zerver/lib/webhooks/common.py
 #, python-brace-format
 msgid "Unknown 'PresetUrlOption': {config}"
@@ -7782,6 +7790,26 @@ msgstr ""
 #| msgid "{full_name} mentioned you:"
 msgid "{full_name}'s Zulip room"
 msgstr "{full_name}があなたにメンションしました："
+
+#: zerver/views/web_push.py
+msgid "Web push subscription is required."
+msgstr "Webプッシュ通知の登録情報が必要です。"
+
+#: zerver/views/web_push.py
+msgid "A valid browser session is required."
+msgstr "有効なブラウザーセッションが必要です。"
+
+#: zerver/views/web_push.py
+msgid "Web push notifications are not configured."
+msgstr "Webプッシュ通知が設定されていません。"
+
+#: zerver/views/web_push.py
+msgid "Web push encryption keys are required."
+msgstr "Webプッシュ通知の暗号化キーが必要です。"
+
+#: zerver/views/web_push.py
+msgid "Web push subscription belongs to another browser session."
+msgstr "このWebプッシュ通知の登録情報は、別のブラウザーセッションに属しています。"
 
 #: zerver/webhooks/circleci/view.py
 msgid "Projects using this version control system provider aren't supported"
